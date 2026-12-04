@@ -6,14 +6,15 @@
   "scripts": {
     "start": "node server/start.mjs",
     "preview:sites": "node scripts/serve.mjs",
+    "backup": "node scripts/backup-db.mjs",
     "test": "node --test scripts/*.test.mjs",
-    "check": "node --check dist/app.mjs && node --check dist/engine.mjs && node --check dist/account-sync.mjs && node --check dist/progress-data.mjs && node --check worker/api.mjs && node --check worker/index.mjs && node --check dist/gamification.mjs && node --check server/start.mjs && node --check server/app.mjs && node --check server/auth.mjs && node --check server/database.mjs",
+    "check": "node --check dist/app.mjs && node --check dist/engine.mjs && node --check dist/account-sync.mjs && node --check dist/progress-data.mjs && node --check worker/api.mjs && node --check worker/index.mjs && node --check dist/gamification.mjs && node --check server/start.mjs && node --check server/app.mjs && node --check server/auth.mjs && node --check server/database.mjs && node --check server/config.mjs && node --check server/backup.mjs && node --check scripts/backup-db.mjs && node --check scripts/docker-check.mjs",
     "lint": "eslint dist/*.mjs scripts/*.mjs worker/*.mjs server/*.mjs",
     "build": "node scripts/build.mjs",
     "db:generate": "drizzle-kit generate"
   },
   "engines": {
-    "node": ">=22.13.0"
+    "node": ">=22.16.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

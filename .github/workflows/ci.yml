@@ -18,6 +18,10 @@ jobs:
           npm test
       - name: Build Worker and migration artifact
         run: npm run build
+      - name: Verify standalone container and persistent accounts
+        run: |
+          docker build -t adenly:hosting-check .
+          node scripts/docker-check.mjs
       - name: Scan source, configuration and secrets
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -38,5 +42,8 @@ jobs:
             package.json
             package-lock.json
             README.md
+            Dockerfile
+            .dockerignore
+            scripts/backup-db.mjs
             Запуск Adenly.cmd
           if-no-files-found: error

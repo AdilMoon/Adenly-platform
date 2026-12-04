@@ -1,0 +1,14 @@
+*
+!package.json
+!server/
+!server/**
+!worker/
+!worker/**
+!drizzle/
+!drizzle/**
+!dist/
+!dist/**
+!scripts/
+!scripts/backup-db.mjs
+dist/server/
+dist/.openai/
