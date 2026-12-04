@@ -192,7 +192,7 @@
           ],
           [
             "Git и CI/CD",
-            "Частично: исходники и workflow подготовлены; удалённый CI не подтверждён",
+            "Частично: исходники в GitHub, CI успешно выполнен; командный review и защита ветки не подтверждены",
             "W10: показать реальный run, review и правило защиты ветки"
           ],
           [
@@ -1751,7 +1751,7 @@
       },
       {
         "type": "p",
-        "text": "Основа метода: https://community.owasp.org/Threat_Modeling_Process . Для локальных Trivy и gitleaks в пакете есть инструкции. Эти сканеры не установлены и не запускались в текущей проверке; отсутствие найденных секретов не заявляется. Их отчёты нужно приложить до внешнего выпуска."
+        "text": "Основа метода: https://community.owasp.org/Threat_Modeling_Process . Для локальных Trivy и gitleaks в пакете есть инструкции. Trivy выполнен в GitHub Actions: filesystem, secret и misconfiguration, порог HIGH/CRITICAL; шаг прошёл. Это не доказательство отсутствия всех уязвимостей. Отдельный gitleaks локально не запускался. Доказательство: data/ci_evidence.json; run https://github.com/AdilMoon/Adenly-platform/actions/runs/47265037667 ."
       },
       {
         "type": "h",
@@ -1845,7 +1845,7 @@
         ]
       }
     ],
-    "status": "22 риска, RAID и STRIDE подготовлены. Командная сессия, сканеры, Threat Dragon и юридическая проверка не проведены."
+    "status": "22 риска, RAID и STRIDE подготовлены; Trivy пройден в CI. Командная сессия, отдельный gitleaks, Threat Dragon и юридическая проверка не проведены."
   },
   {
     "number": 8,
@@ -2225,7 +2225,7 @@
       },
       {
         "type": "p",
-        "text": "Подготовлен .github/workflows/ci.yml: checkout, Node, syntax, tests, Trivy filesystem/secret/misconfiguration, upload статической сборки. Сборка здесь — проверенные файлы dist, компиляции нет. Удалённый pipeline ещё не запущен, правила основной ветки не применены. Версии action следует сверить и закрепить на проверенные commit SHA перед рабочим CI. Документация: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax ; сканер: https://github.com/aquasecurity/trivy-action ."
+        "text": "Подготовлен .github/workflows/ci.yml: checkout, Node, npm ci, ESLint, syntax, tests, Trivy filesystem/secret/misconfiguration, upload статической сборки. Сборка здесь — проверенные файлы dist, компиляции нет. Приватный репозиторий создан: https://github.com/AdilMoon/Adenly-platform . Удалённый run 47265037667 для commit aa0d995cbf7d7ffaf75382f64f5d2574c69f8cf0 завершён success: npm ci, ESLint, 8 тестов, Trivy и upload сборки. Первый run выявил отсутствующий тег Trivy, ссылка исправлена отдельным commit; Trivy закреплён на SHA проверенного v0.36.0. Правила основной ветки не применены. Остальные actions пока используют major-теги. Доказательство: data/ci_evidence.json. Это проверка конкретного commit, а не заявление обо всех будущих версиях. Документация: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax ; сканер: https://github.com/aquasecurity/trivy-action ."
       },
       {
         "type": "h",
@@ -2342,7 +2342,7 @@
         ]
       }
     ],
-    "status": "Локальные тесты пройдены; workflow и расчётчики готовы. Remote CI, branch protection и двухспринтовый DORA пока не подтверждены."
+    "status": "Локальные тесты и удалённый CI пройдены; расчётчики готовы. Branch protection, командный review и двухспринтовый DORA пока не подтверждены."
   },
   {
     "number": 11,
@@ -2442,7 +2442,7 @@
             "U04",
             "Поиск и избранное",
             "Нужное слово найдено, отметка переживает reload",
-            "Проверяется браузером отдельно"
+            "Локальный smoke: поиск, избранное и reload пройдены"
           ],
           [
             "U05",
@@ -2466,7 +2466,7 @@
             "U08",
             "Мобильная версия",
             "Нет горизонтального скролла на 390 px",
-            "Новый дизайн проверяется отдельно"
+            "Локально: 320, 390, 1440, 1920 px, переполнения нет"
           ],
           [
             "U09",
@@ -2478,7 +2478,7 @@
             "U10",
             "Клавиатура и модальное окно",
             "Все действия доступны; фокус удерживается и возвращается",
-            "Требуется отдельный accessibility-прогон"
+            "Локальный фокус/inert проверен; скринридер и внешний аудит ожидают"
           ]
         ],
         "widths": [
@@ -3159,8 +3159,8 @@
           ],
           [
             "CI и DORA",
-            "Локальные тесты и workflow",
-            "Удалённый run и история deployments"
+            "Локальные тесты и успешный GitHub run",
+            "Branch protection, review и история deployments"
           ],
           [
             "UAT, postmortem, runbook",
