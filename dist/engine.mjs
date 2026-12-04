@@ -7,6 +7,7 @@ export function initialState(){return {version:1,name:'Исследовател�
 export function validateState(s){
  if(!s||s.version!==1||typeof s.name!=='string'||s.name.length>60||!['en','es','fr','de','it','tr'].includes(s.language)||![5,10,15,20,30].includes(s.goal)||!Number.isFinite(s.xp)||s.xp<0)throw Error('Файл не похож на резервную копию Adenly.');
  for(const key of ['completed','reviews','activity'])if(!s[key]||typeof s[key]!=='object'||Array.isArray(s[key]))throw Error('Повреждены данные прогресса.');
+ if(Object.values(s.completed).some(x=>!x||!Number.isFinite(x.score)||x.score<0||x.score>1||!Number.isFinite(Date.parse(x.at))))throw Error('Повреждены результаты уроков.');
  for(const key of ['favorites','customWords'])if(!Array.isArray(s[key]))throw Error('Повреждён словарь.');
  if(s.customWords.length>5000||s.customWords.some(w=>!w||typeof w.id!=='string'||!/^custom-[a-zA-Z0-9-]{1,80}$/.test(w.id)||typeof w.word!=='string'||typeof w.translation!=='string'||w.word.length>100||w.translation.length>150||!['en','es','fr','de','it','tr'].includes(w.lang)))throw Error('Неверный формат слов.');
  if(new Set(s.customWords.map(w=>w.id)).size!==s.customWords.length)throw Error('Повторяются идентификаторы слов.');

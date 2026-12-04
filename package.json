@@ -1,13 +1,14 @@
 {
   "name": "adenly",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node scripts/serve.mjs",
+    "start": "node server/start.mjs",
+    "preview:sites": "node scripts/serve.mjs",
     "test": "node --test scripts/*.test.mjs",
-    "check": "node --check dist/app.mjs && node --check dist/engine.mjs && node --check dist/account-sync.mjs && node --check dist/progress-data.mjs && node --check worker/api.mjs && node --check worker/index.mjs",
-    "lint": "eslint dist/*.mjs scripts/*.mjs worker/*.mjs",
+    "check": "node --check dist/app.mjs && node --check dist/engine.mjs && node --check dist/account-sync.mjs && node --check dist/progress-data.mjs && node --check worker/api.mjs && node --check worker/index.mjs && node --check dist/gamification.mjs && node --check server/start.mjs && node --check server/app.mjs && node --check server/auth.mjs && node --check server/database.mjs",
+    "lint": "eslint dist/*.mjs scripts/*.mjs worker/*.mjs server/*.mjs",
     "build": "node scripts/build.mjs",
     "db:generate": "drizzle-kit generate"
   },

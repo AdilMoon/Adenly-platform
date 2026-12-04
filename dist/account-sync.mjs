@@ -59,7 +59,7 @@ export function createAccountSync({request=fetch,storage=localStorage,onLoad=()=
   return flight;
  }
  async function register(state){
-  const clean=cloudState(state);if(!view.user)throw Error('Сначала войди через ChatGPT.');view.status='saving';emit();
+  const clean=cloudState(state);if(!view.user)throw Error('Сначала войди в аккаунт.');view.status='saving';emit();
   try{const {response,data}=await api('POST',{accountId:view.user.id,state:clean});if(!response.ok){if(response.status===409){await refresh();return false;}throw Error(data.error||'Не удалось создать профиль.');}apply(data.account);return true;}catch(e){view.status='error';view.error=e.message;emit();return false;}
  }
  async function resolve(choice){

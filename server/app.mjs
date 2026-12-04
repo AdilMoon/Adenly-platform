@@ -1,6 +1,6 @@
 import http from 'node:http';import {readFile} from 'node:fs/promises';import path from 'node:path';import {fileURLToPath} from 'node:url';
 import {handleApi} from '../worker/api.mjs';import {createAuth} from './auth.mjs';
-const root=fileURLToPath(new URL('../dist/',import.meta.url)),types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
+const root=path.resolve(fileURLToPath(new URL('../dist/',import.meta.url))),types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
 export function createAdenlyServer({DB,origin}){
  const auth=createAuth(DB,origin),expected=new URL(origin);if(expected.origin!==origin)throw Error('ADENLY_ORIGIN must be an origin without a path or trailing slash.');
  return http.createServer({requestTimeout:15000,headersTimeout:10000},async(req,res)=>{try{

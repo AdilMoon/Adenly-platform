@@ -14,4 +14,4 @@
 
 ## Запуск
 
-npm ci; npm run build; npm start. Frontend находится в dist/, Worker API — в worker/. В production авторизацию выдаёт только Sites dispatch; не доверять client userId. Логическая D1 — DB, схема в db/schema.ts, неизменяемые миграции в drizzle/. Guest и аккаунтные кэши разделены. Не добавлять тестовую авторизацию в production.
+npm start запускает самостоятельный Node.js сервер server/start.mjs с собственной регистрацией и SQLite в .adenly/. Для запуска не нужны ChatGPT и Sites. Не коммитить базы, сессии и пароли. server/app.mjs удаляет клиентские oai-* заголовки и передаёт в общий API только проверенную серверную сессию. Связанный Sites Worker — дополнительный адаптер демо, сборка npm run build; его identity выдаёт только Sites dispatch. Гостевой и аккаунтные кэши разделены. Не добавлять тестовую авторизацию в рабочий сервер или Worker. Схема accounts в db/schema.ts, применённые миграции drizzle/ неизменяемы.

@@ -14,9 +14,7 @@ jobs:
       - run: npm run lint
       - name: Syntax and unit tests
         run: |
-          node --check dist/app.mjs
-          node --check dist/engine.mjs
-          node --check dist/content.mjs
+          npm run check
           npm test
       - name: Build Worker and migration artifact
         run: npm run build
@@ -28,9 +26,17 @@ jobs:
           scanners: vuln,secret,misconfig
           severity: HIGH,CRITICAL
           exit-code: 1
-      - name: Publish Worker increment
+      - name: Publish standalone project increment
         uses: actions/upload-artifact@v4
         with:
-          name: adenly-worker
-          path: dist/
+          name: adenly-standalone
+          path: |
+            dist/
+            server/
+            worker/
+            drizzle/
+            package.json
+            package-lock.json
+            README.md
+            Запуск Adenly.cmd
           if-no-files-found: error
