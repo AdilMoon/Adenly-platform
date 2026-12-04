@@ -68,6 +68,6 @@ export function createAccountSync({request=fetch,storage=localStorage,onLoad=()=
   if(choice!=='device')return false;
   cache.revision=view.remote.revision;cache.dirty=true;view.remote=null;view.dirty=true;persist();return flush();
  }
- function leave(){clearTimeout(timer);if(view.user&&!cache?.dirty){try{storage.removeItem(key(view.user.id));}catch{/* Local cache cleanup must not prevent sign-out. */}}}
+ function leave(force=false){clearTimeout(timer);if(view.user&&(force||!cache?.dirty)){try{storage.removeItem(key(view.user.id));}catch{/* Local cache cleanup must not prevent sign-out. */}}}
  return {refresh,register,save,flush,resolve,leave,snapshot:()=>({...view}),dispose(){clearTimeout(timer);}};
 }
