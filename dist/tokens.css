@@ -25,3 +25,17 @@
   --sidebar: 240px; --radius-control: 12px; --radius-small: 8px;
 }
 
+
+[data-mode="dark"] {
+  color-scheme: dark;
+  --color-paper: oklch(17% 0.012 285); --color-paper-2: oklch(21% 0.018 285); --color-paper-3: oklch(27% 0.025 285);
+  --color-surface: oklch(20% 0.015 285); --color-soft: oklch(28% 0.045 285);
+  --color-ink: oklch(94% 0.012 285); --color-ink-2: oklch(87% 0.018 285); --color-muted: oklch(74% 0.025 285); --color-rule: oklch(35% 0.025 285);
+  --color-accent: oklch(76% 0.13 285); --color-accent-ink: oklch(20% 0.035 285); --color-accent-hover: oklch(83% 0.10 285); --color-focus: oklch(84% 0.10 45);
+  --color-field: oklch(25% 0.045 285); --color-field-ink: oklch(95% 0.01 285); --color-field-muted: oklch(82% 0.025 285);
+  --color-error: oklch(78% 0.12 27); --color-error-bg: oklch(26% 0.045 27); --color-success: oklch(78% 0.10 150); --color-success-bg: oklch(25% 0.04 150);
+  --color-notice: oklch(27% 0.035 85); --color-notice-ink: oklch(90% 0.05 75);
+  --color-course-en: oklch(29% 0.06 285); --color-course-es: oklch(29% 0.045 65); --color-course-fr: oklch(29% 0.04 220);
+  --color-course-de: oklch(29% 0.04 100); --color-course-it: oklch(29% 0.04 155); --color-course-tr: oklch(29% 0.04 20);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23dedbea' stroke-width='2'/%3E%3C/svg%3E");
+}
