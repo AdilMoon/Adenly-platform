@@ -1,8 +1,9 @@
+import {initialGame,validateGame} from './gamification.mjs';
 export const storageKey='adenly.v1';
 export const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 export const normalize=(s,locale='ru')=>String(s??'').trim().toLocaleLowerCase(locale).normalize('NFC').replace(/[’‘]/g,"'").replace(/[.!?,;:]+$/g,'').replace(/\s+/g,' ');
 export const grade=(answer,accepted,locale='ru')=>accepted.some(a=>normalize(a,locale)===normalize(answer,locale));
-export function initialState(){return {version:1,name:'Исследователь',language:'en',goal:15,completed:{},reviews:{},favorites:[],customWords:[],activity:{},xp:0,onboarded:false,preferences:{theme:'light',speechRate:.85},mistakes:{},sessions:[]};}
+export function initialState(){return {version:1,name:'Исследователь',language:'en',goal:15,completed:{},reviews:{},favorites:[],customWords:[],activity:{},xp:0,onboarded:false,preferences:{theme:'light',speechRate:.85},mistakes:{},sessions:[],game:initialGame()};}
 export function validateState(s){
  if(!s||s.version!==1||typeof s.name!=='string'||s.name.length>60||!['en','es','fr','de','it','tr'].includes(s.language)||![5,10,15,20,30].includes(s.goal)||!Number.isFinite(s.xp)||s.xp<0)throw Error('Файл не похож на резервную копию Adenly.');
  for(const key of ['completed','reviews','activity'])if(!s[key]||typeof s[key]!=='object'||Array.isArray(s[key]))throw Error('Повреждены данные прогресса.');
@@ -15,7 +16,7 @@ export function validateState(s){
  if(!preferences||!['light','dark'].includes(preferences.theme)||![.65,.85,1].includes(preferences.speechRate))throw Error('Неверные настройки интерфейса.');
  if(!mistakes||typeof mistakes!=='object'||Array.isArray(mistakes)||Object.keys(mistakes).length>10000||Object.entries(mistakes).some(([id,m])=>!validWordId(id)||!m||!Number.isInteger(m.wrong)||m.wrong<0||!Number.isInteger(m.correct)||m.correct<0||typeof m.active!=='boolean'))throw Error('Неверный формат истории ответов.');
  if(!Array.isArray(sessions)||sessions.length>100||sessions.some(x=>!x||!Number.isFinite(Date.parse(x.at))||!['en','es','fr','de','it','tr'].includes(x.language)||!['lesson','listening','placement','recovery','daily','typing'].includes(x.mode)||!Number.isInteger(x.total)||x.total<1||x.total>100||!Number.isInteger(x.correct)||x.correct<0||x.correct>x.total||!Number.isFinite(x.seconds)||x.seconds<0))throw Error('Неверный формат занятий.');
- return {...s,preferences,mistakes,sessions};
+ return {...s,preferences,mistakes,sessions,game:validateGame(s.game,s.customWords)};
 }
 const validWordId=id=>/^(?:(?:en|es|fr|de|it|tr)-\d+-\d+|custom-[a-zA-Z0-9-]{1,80})$/.test(id);
 export function recordAnswers(state,answers){
