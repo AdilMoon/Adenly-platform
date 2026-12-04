@@ -9,7 +9,7 @@ export function createAccountSync({request=fetch,storage=localStorage,onLoad=()=
  function cached(id){try{const x=JSON.parse(storage.getItem(key(id)));if(!x||!Number.isSafeInteger(x.revision)||x.revision<1||typeof x.dirty!=='boolean')return null;return {...x,state:cloudState(x.state)};}catch{return null;}}
  const same=(a,b)=>JSON.stringify(cloudState(a))===JSON.stringify(cloudState(b));
  function apply(account){cache={state:cloudState(account.state),revision:account.revision,dirty:false};view={...view,account,remote:null,dirty:false,status:'saved',error:''};generation++;persist();onLoad(structuredClone(cache.state));emit();}
- async function api(method,body){const response=await request('/api/account',{method,credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(10000),headers:{'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});let data;try{data=await response.json();}catch{throw Error('Сервер не вернул данные аккаунта. Попробуй войти снова.');}return {response,data};}
+ async function api(method,body){let response;try{response=await request('/api/account',{method,credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(10000),headers:{'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});}catch{throw Error('Нет связи с аккаунтом. Проверь сеть и повтори синхронизацию.');}if(response.status===401)return {response,data:{user:null,account:null}};let data;try{data=await response.json();}catch{throw Error('Сервер не вернул данные аккаунта. Попробуй войти снова.');}return {response,data};}
  async function refresh(){
   if(reading)return reading;if(flight)return false;
   reading=(async()=>{try{

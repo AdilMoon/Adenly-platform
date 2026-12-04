@@ -11,6 +11,7 @@ await mkdir('dist/server',{recursive:true});await mkdir('dist/.openai',{recursiv
 await build({entryPoints:['worker/index.mjs'],bundle:true,format:'esm',target:'es2022',platform:'browser',outfile:'dist/server/index.js',define:{__ASSETS__:JSON.stringify(assets)}});
 await cp('.openai/hosting.json','dist/.openai/hosting.json');await cp('drizzle','dist/.openai/drizzle',{recursive:true});
 await writeFile('dist/server/package.json',JSON.stringify({type:'module'}));
+const source=await readFile('dist/server/index.js','utf8');assert.ok(!source.includes('ADENLY_TEST_USER')&&!source.includes('qa-student@example.invalid'));
 const worker=await import('../dist/server/index.js?verify='+Date.now());assert.equal(typeof worker.default.fetch,'function');
 const home=await worker.default.fetch(new Request('https://adenly.test/'),{});assert.equal(home.status,200);assert.match(await home.text(),/Adenly/);
 assert.equal((await worker.default.fetch(new Request('https://adenly.test/api/account'),{})).status,401);

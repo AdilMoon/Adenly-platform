@@ -14,4 +14,4 @@
 
 ## Запуск
 
-npm ci, затем npm start. Статические файлы находятся в dist/. Прогресс хранится в localStorage и может быть экспортирован в настройках.
+npm ci; npm run build; npm start. Frontend находится в dist/, Worker API — в worker/. В production авторизацию выдаёт только Sites dispatch; не доверять client userId. Логическая D1 — DB, схема в db/schema.ts, неизменяемые миграции в drizzle/. Guest и аккаунтные кэши разделены. Не добавлять тестовую авторизацию в production.
