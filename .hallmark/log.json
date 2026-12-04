@@ -1,0 +1,28 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "theme": "brand",
+  "shape": "learning workbench",
+  "axes": "light paper / Manrope / violet / ink lesson field",
+  "hero": "app screen",
+  "nav": "existing sidebar, bottom navigation under60rem",
+  "footer": "utility",
+  "imagery": "real lesson phrase",
+  "photos": [],
+  "entry": "next lesson",
+  "fingerprint": "learning workbench with real course content",
+  "sections": [
+   "next lesson",
+   "route",
+   "practice",
+   "goal"
+  ],
+  "signature": "next lesson and its actual first phrase",
+  "waived": [],
+  "prompt": "Improve Adenly language-learning platform design using Hallmark",
+  "review": "source subagent5resolved; visual finishrecapture; render unavailable",
+  "date": "2026-12-04"
+ }
+]

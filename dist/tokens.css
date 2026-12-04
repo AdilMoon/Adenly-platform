@@ -21,6 +21,7 @@
   --color-notice: oklch(94% 0.04 85); --color-notice-ink: oklch(36% 0.06 75); --color-overlay: oklch(22% 0.03 285 / 0.7);
   --color-course-en: oklch(93% 0.04 285); --color-course-es: oklch(94% 0.05 65); --color-course-fr: oklch(93% 0.035 220);
   --color-course-de: oklch(94% 0.045 100); --color-course-it: oklch(93% 0.04 155); --color-course-tr: oklch(93% 0.035 20);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%232c2942' stroke-width='2'/%3E%3C/svg%3E");
   --sidebar: 240px; --radius-control: 12px; --radius-small: 8px;
 }
 
