@@ -9,17 +9,19 @@ export const initialGame=()=>({days:{},achievements:{}});
 const isRecord=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const validDay=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
 const count=n=>Number.isInteger(n)&&n>=0&&n<=1e6;
-const achievementIds=['first','words','perfect','rhythm','week','lessons','course','explorer','answers'];
+const achievementIds=['first','words','perfect','rhythm','week','lessons','course','explorer','answers','polyglot','dialogues'];
 export function validateGame(raw,customWords=[]){
  if(raw===undefined)return initialGame();
  if(!isRecord(raw)||!isRecord(raw.days)||!isRecord(raw.achievements)||Object.keys(raw.days).length>4000)throw Error('Неверный формат игровых достижений.');
+ if(raw.freezes!==undefined&&(!Number.isInteger(raw.freezes)||raw.freezes<0||raw.freezes>2))throw Error('Неверный запас заморозки серии.');
+ if(raw.frozenDays!==undefined&&(!Array.isArray(raw.frozenDays)||raw.frozenDays.length>4000||raw.frozenDays.some(d=>!validDay(d))||new Set(raw.frozenDays).size!==raw.frozenDays.length))throw Error('Неверные даты заморозки серии.');
  const known=new Set([...words.map(w=>w.id),...customWords.map(w=>w.id)]),days={};
  for(const [key,d] of Object.entries(raw.days)){
   if(!validDay(key)||!isRecord(d)||![d.answers,d.correct,d.practiceXp].every(count)||d.correct>d.answers||d.practiceXp>120||!Array.isArray(d.words)||d.words.length>10000||d.words.some(id=>!known.has(id))||new Set(d.words).size!==d.words.length||!Array.isArray(d.claimed)||new Set(d.claimed).size!==d.claimed.length||d.claimed.some(id=>!missionDefinitions.some(m=>m.id===id)))throw Error('Повреждены задания на день.');
   days[key]={answers:d.answers,correct:d.correct,practiceXp:d.practiceXp,words:[...d.words],claimed:[...d.claimed]};
  }
  if(Object.entries(raw.achievements).some(([id,date])=>!achievementIds.includes(id)||!validDay(date)))throw Error('Повреждена коллекция достижений.');
- return {days,achievements:{...raw.achievements}};
+ return {days,achievements:{...raw.achievements},...(raw.freezes?{freezes:raw.freezes}:{}),...(raw.frozenDays?.length?{frozenDays:[...raw.frozenDays]}:{})};
 }
 const emptyDay=()=>({answers:0,correct:0,practiceXp:0,words:[],claimed:[]});
 export function levelProgress(xp){
@@ -31,10 +33,23 @@ export function dailyMissions(state,key){
  const d=state.game?.days[key]||emptyDay(),values={lesson:state.activity[key]?.lessons||0,answers:d.answers,cards:d.words.length};
  return missionDefinitions.map(m=>({...m,value:Math.min(m.target,values[m.id]),complete:values[m.id]>=m.target,claimed:d.claimed.includes(m.id),reward:20}));
 }
-export function longestStreak(activity){
+export function longestStreak(activity,frozenDays=[]){
  const active=d=>validDay(d)&&((activity[d]?.minutes||0)>0||(activity[d]?.lessons||0)>0||(activity[d]?.xp||0)>0);
- const dates=Object.keys(activity).filter(active).sort();let best=0,run=0,previous=-Infinity;
- for(const date of dates){const n=Date.parse(date)/86400000;run=n===previous+1?run+1:1;best=Math.max(best,run);previous=n;}return best;
+ const frozen=new Set((frozenDays||[]).filter(validDay)),allDates=[...new Set([...Object.keys(activity).filter(active),...frozen])].sort();
+ let best=0,run=0,previous=-Infinity;
+ for(const date of allDates){const n=Date.parse(date)/86400000;run=n===previous+1?run+(active(date)?1:0):(active(date)?1:0);best=Math.max(best,run);previous=n;}return best;
+}
+export function applyStreakFreeze(state,now=new Date()){
+ const freezes=state.game?.freezes||0;if(freezes<1)return state;
+ const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ const y=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1),p=new Date(now.getFullYear(),now.getMonth(),now.getDate()-2);
+ const yKey=fmt(y),pKey=fmt(p),frozen=new Set(state.game?.frozenDays||[]);
+ const hasAct=k=>Boolean(state.activity[k]&&((state.activity[k].minutes||0)>0||(state.activity[k].lessons||0)>0||(state.activity[k].xp||0)>0));
+ if(hasAct(yKey)||frozen.has(yKey)||!hasAct(pKey))return state;
+ const s=structuredClone(state);s.game=validateGame(s.game,s.customWords);
+ const nextFreezes=(s.game.freezes||0)-1;if(nextFreezes>0)s.game.freezes=nextFreezes;else delete s.game.freezes;
+ s.game.frozenDays=[...(s.game.frozenDays||[]),yKey].sort();
+ return s;
 }
 export function weekProgress(activity,key){
  const today=new Date(key+'T12:00:00Z'),offset=(today.getUTCDay()+6)%7,monday=Date.parse(key)-offset*86400000;
@@ -42,10 +57,11 @@ export function weekProgress(activity,key){
  return {days,active:days.filter(d=>d.active).length,target:3};
 }
 export function achievementsFor(state){
- const completed=Object.keys(state.completed),reviewed=Object.keys(state.reviews).length,best=longestStreak(state.activity),correct=Object.values(state.game?.days||{}).reduce((sum,d)=>sum+d.correct,0);
- const courses=new Set(completed.map(id=>lessons.find(l=>l.id===id)?.lang).filter(Boolean)).size,finished=new Set(lessons.map(l=>l.lang));
+ const completed=Object.keys(state.completed),reviewed=Object.keys(state.reviews).length,best=longestStreak(state.activity,state.game?.frozenDays),correct=Object.values(state.game?.days||{}).reduce((sum,d)=>sum+d.correct,0);
+ const coursesCount=new Set(completed.map(id=>lessons.find(l=>l.id===id)?.lang).filter(Boolean)).size,finished=new Set(lessons.map(l=>l.lang));
  const full=[...finished].filter(lang=>lessons.filter(l=>l.lang===lang).every(l=>state.completed[l.id])).length;
  const perfect=Object.values(state.completed).some(x=>x.score===1)||state.sessions.some(x=>x.total>=6&&x.correct===x.total);
+ const dialogueCount=state.sessions.filter(x=>x.mode==='dialogue').length;
  return [
   ['first','Первый разговор','Заверши первый урок',completed.length,1,'уроков','learn'],
   ['words','Слова с тобой','Повтори 10 разных слов',reviewed,10,'слов','flash'],
@@ -54,7 +70,9 @@ export function achievementsFor(state){
   ['week','Неделя с языком','Занимайся 7 дней подряд',best,7,'дней подряд','daily'],
   ['lessons','Шаг за шагом','Пройди 5 разных уроков',completed.length,5,'уроков','learn'],
   ['course','Первый маршрут','Заверши один вводный курс',full,1,'курсов','learn'],
-  ['explorer','Новые горизонты','Пройди хотя бы один урок на 2 языках',courses,2,'языков','courses'],
+  ['explorer','Новые горизонты','Пройди хотя бы один урок на 2 языках',coursesCount,2,'языков','courses'],
+  ['polyglot','Гражданин мира','Начни изучение 4 разных языков',coursesCount,4,'языков','courses'],
+  ['dialogues','Живой собеседник','Заверши 3 ситуативных диалога',dialogueCount,3,'диалогов','dialogue'],
   ['answers','Сотня ответов','Дай 100 верных ответов с момента обновления',correct,100,'верных ответов','daily']
  ].map(([id,title,description,value,target,unit,action])=>({id,title,description,value:Math.min(target,value),target,unit,action,unlocked:!!state.game?.achievements[id]||value>=target,date:state.game?.achievements[id]||null}));
 }
@@ -68,8 +86,10 @@ export function applyGameSession(state,{mode,total=0,correct=0,reviewIds=[]},key
  const practice=mode==='lesson'||mode==='placement'?0:mode==='flash'?Math.max(0,Math.min(24,d.words.length)-Math.min(24,oldWords)):Math.min(correct*3,120-d.practiceXp);
  if(mode!=='flash')d.practiceXp+=practice;
  const missions=dailyMissions(s,key).filter(m=>m.complete&&!m.claimed);d.claimed.push(...missions.map(m=>m.id));
+ let freezeEarned=false;
+ if(missions.length>0&&d.claimed.length===missionDefinitions.length&&(s.game.freezes||0)<2){s.game.freezes=(s.game.freezes||0)+1;freezeEarned=true;}
  const earned=practice+missions.reduce((sum,m)=>sum+m.reward,0);s.xp+=earned;
  const a=s.activity[key]||{xp:0,minutes:0,lessons:0};a.xp+=earned;s.activity[key]=a;
  for(const badge of achievementsFor(s))if(badge.unlocked&&!s.game.achievements[badge.id])s.game.achievements[badge.id]=key;
- return {state:s,earned,practice,missions};
+ return {state:s,earned,practice,missions,freezeEarned};
 }

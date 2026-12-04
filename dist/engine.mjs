@@ -11,7 +11,7 @@ export function validateState(s){
  for(const key of ['completed','reviews','activity'])if(!s[key]||typeof s[key]!=='object'||Array.isArray(s[key]))throw Error('Повреждены данные прогресса.');
  if(Object.values(s.completed).some(x=>!x||!Number.isFinite(x.score)||x.score<0||x.score>1||!Number.isFinite(Date.parse(x.at))))throw Error('Повреждены результаты уроков.');
  for(const key of ['favorites','customWords'])if(!Array.isArray(s[key]))throw Error('Повреждён словарь.');
- if(s.customWords.length>5000||s.customWords.some(w=>!w||typeof w.id!=='string'||!/^custom-[a-zA-Z0-9-]{1,80}$/.test(w.id)||typeof w.word!=='string'||typeof w.translation!=='string'||w.word.length>100||w.translation.length>150||!['en','es','fr','de','it','tr'].includes(w.lang)))throw Error('Неверный формат слов.');
+ if(s.customWords.length>5000||s.customWords.some(w=>!w||typeof w.id!=='string'||!/^custom-[a-zA-Z0-9-]{1,80}$/.test(w.id)||typeof w.word!=='string'||typeof w.translation!=='string'||w.word.length>100||w.translation.length>150||w.hint!==undefined&&(typeof w.hint!=='string'||w.hint.length>80)||!['en','es','fr','de','it','tr'].includes(w.lang)))throw Error('Неверный формат слов.');
  if(new Set(s.customWords.map(w=>w.id)).size!==s.customWords.length)throw Error('Повторяются идентификаторы слов.');
  if(s.favorites.some(x=>typeof x!=='string')||Object.values(s.reviews).some(r=>!r||!Number.isFinite(r.interval)||r.interval<0||!Number.isFinite(r.due)))throw Error('Неверный формат повторений.');
  if(Object.values(s.activity).some(a=>!a||!Number.isFinite(a.xp)||!Number.isFinite(a.minutes)||!Number.isFinite(a.lessons)||a.xp<0||a.minutes<0||a.lessons<0))throw Error('Неверный формат активности.');
@@ -85,10 +85,11 @@ export function schedule(previous,rating,now=Date.now()){
  const interval=rating==='again'?0:rating==='hard'?1:Math.min(90,Math.max(1,Math.round((previous?.interval||0)*2.5)||1));
  return {interval,due:now+(rating==='again'?60000:interval*86400000),count:(previous?.count||0)+1};
 }
-export function streak(activity,now=new Date()){
+export function streak(activity,now=new Date(),frozenDays=[]){
+ const frozen=new Set(frozenDays);
  let d=new Date(now.getFullYear(),now.getMonth(),now.getDate());let count=0;
- if(!isActiveDay(activity[dayKey(d)]))d.setDate(d.getDate()-1);
- while(isActiveDay(activity[dayKey(d)])){count++;d.setDate(d.getDate()-1);}return count;
+ if(!isActiveDay(activity[dayKey(d)])&&!frozen.has(dayKey(d)))d.setDate(d.getDate()-1);
+ while(isActiveDay(activity[dayKey(d)])||frozen.has(dayKey(d))){if(isActiveDay(activity[dayKey(d)]))count++;d.setDate(d.getDate()-1);}return count;
 }
 export function finishLesson(state,id,correct,total,seconds,now=new Date()){
  const s=structuredClone(state),first=!s.completed[id],earned=first?Math.round(60+40*correct/total):Math.round(15*correct/total);

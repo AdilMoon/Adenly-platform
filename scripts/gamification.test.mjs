@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {initialState,validateState,finishLesson} from '../dist/engine.mjs';
-import {applyGameSession,dailyMissions,levelProgress,longestStreak,weekProgress,achievementsFor} from '../dist/gamification.mjs';
+import {initialState,validateState,finishLesson,streak} from '../dist/engine.mjs';
+import {applyGameSession,applyStreakFreeze,dailyMissions,levelProgress,longestStreak,weekProgress,achievementsFor} from '../dist/gamification.mjs';
 import {cloudState} from '../dist/progress-data.mjs';
 const day='2026-12-04',practice={mode:'daily',total:8,correct:6};
 test('Старый прогресс получает пустые игровые данные без потери XP',()=>{const old=initialState();delete old.game;old.xp=72;assert.deepEqual(validateState(old).game,{days:{},achievements:{}});assert.equal(cloudState(old).xp,72);});
@@ -13,3 +13,18 @@ test('Историческая серия и награда не исчезаю�
 test('Повреждённые даты, награды и чужие карточки не попадают в аккаунт',()=>{const s=applyGameSession(initialState(),practice,day).state;assert.throws(()=>cloudState({...s,game:{...s.game,achievements:{first:'2026-02-31'}}}));s.game.days[day].claimed.push('invented');assert.throws(()=>cloudState(s));assert.throws(()=>applyGameSession(initialState(),{mode:'flash',reviewIds:['unknown']},day));});
 test('Облачная копия сохраняет задания и накопленные награды',()=>{const s=applyGameSession(initialState(),practice,day).state;assert.deepEqual(cloudState(JSON.parse(JSON.stringify(s))).game,s.game);});
 test('Импорт не пропускает повреждённый результат урока в экран наград',()=>{assert.throws(()=>validateState({...initialState(),completed:{'en-0':null}}));assert.throws(()=>validateState({...initialState(),completed:{'en-0':{score:2,at:'bad'}}}));});
+test('Выполнение всех трёх заданий дня даёт заморозку серии, которая спасает пропущенный день',()=>{
+ let s=finishLesson(initialState(),'en-0',6,6,60,new Date(2026,11,3)).state;
+ s=applyGameSession(s,{mode:'lesson',total:6,correct:6},'2026-12-03').state;
+ s=applyGameSession(s,{mode:'daily',total:4,correct:4},'2026-12-03').state;
+ const res=applyGameSession(s,{mode:'flash',reviewIds:['en-0-0','en-0-1','en-0-2','en-0-3','en-0-4','en-0-5']},'2026-12-03');
+ assert.equal(res.freezeEarned,true);
+ assert.equal(res.state.game.freezes,1);
+ const protectedState=applyStreakFreeze(res.state,new Date(2026,11,5));
+ assert.deepEqual(protectedState.game.frozenDays,['2026-12-04']);
+ assert.equal(protectedState.game.freezes,undefined);
+ assert.equal(streak(protectedState.activity,new Date(2026,11,5),protectedState.game.frozenDays),1);
+ protectedState.activity['2026-12-05']={minutes:5,xp:30,lessons:1};
+ assert.equal(streak(protectedState.activity,new Date(2026,11,5),protectedState.game.frozenDays),2);
+ assert.equal(longestStreak(protectedState.activity,protectedState.game.frozenDays),2);
+});
