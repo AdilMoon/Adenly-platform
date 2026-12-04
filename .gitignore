@@ -13,3 +13,9 @@ renders/
 .hallmark/before.json
 .hallmark/before.txt
 .hallmark/compare.html
+
+dist/server/
+dist/.openai/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

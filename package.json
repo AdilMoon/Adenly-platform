@@ -5,15 +5,20 @@
   "type": "module",
   "scripts": {
     "start": "node scripts/serve.mjs",
-    "test": "node --test scripts/engine.test.mjs",
-    "check": "node --check dist/app.mjs && node --check dist/content.mjs && node --check dist/engine.mjs",
-    "lint": "eslint dist/*.mjs scripts/*.mjs"
+    "test": "node --test scripts/*.test.mjs",
+    "check": "node --check dist/app.mjs && node --check dist/engine.mjs && node --check worker/api.mjs && node --check worker/index.mjs",
+    "lint": "eslint dist/*.mjs scripts/*.mjs worker/*.mjs",
+    "build": "node scripts/build.mjs",
+    "db:generate": "drizzle-kit generate"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "drizzle-kit": "0.31.11",
+    "drizzle-orm": "0.45.2",
+    "esbuild": "0.28.2",
     "eslint": "10.16.0",
     "globals": "17.15.0"
   }
