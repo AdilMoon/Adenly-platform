@@ -30,7 +30,8 @@ export function createAccountSync({request=fetch,storage=localStorage,onLoad=()=
     if(!cache.dirty&&canLoad()){apply(data.account);return true;}
     view.remote=data.account;view.status=cache.dirty?'conflict':'remote';view.error='';emit();return true;
    }
-   view.error='';view.status=cache.dirty?'pending':'saved';emit();if(cache.dirty)schedule();return true;
+   const status=cache.dirty?'pending':'saved',notify=Boolean(view.error)||view.status!==status;
+   view.error='';view.status=status;if(notify)emit();if(cache.dirty)schedule();return true;
   }catch(e){view.status='error';view.error=e.message||'Не удалось подключиться к аккаунту.';emit();return false;}finally{reading=null;}})();
   return reading;
  }
