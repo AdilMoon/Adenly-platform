@@ -1,0 +1,112 @@
+[
+  {
+    "id": "V01",
+    "employer": "Meteoro Platform",
+    "role": "Delivery/Project Manager",
+    "url": "https://kz.finder.work/vacancy/463896345",
+    "published": "01.12.2026",
+    "tags": "agile,jira,communication,planning,risks,metrics,ai",
+    "paraphrase": "Поставка AI-продуктов, Jira, управление загрузкой, зависимостями и рисками.",
+    "verification": "Актуальна по агрегатору",
+    "checked_on": "2026-12-04"
+  },
+  {
+    "id": "V02",
+    "employer": "КДС-Азия",
+    "role": "Project Manager",
+    "url": "https://kz.finder.work/vacancy/432801266",
+    "published": "24.11.2026",
+    "tags": "jira,communication,planning,risks,sdlc,requirements",
+    "paraphrase": "Полный жизненный цикл ИС, требования, сроки, Jira/Confluence/MS Project, казахский и русский.",
+    "verification": "Актуальна по агрегатору",
+    "checked_on": "2026-12-04"
+  },
+  {
+    "id": "V03",
+    "employer": "AVC Group",
+    "role": "Product Owner, цифровизация и ИИ",
+    "url": "https://kz.finder.work/vacancy/292082695",
+    "published": "09.10.2026",
+    "tags": "communication,requirements,backlog,metrics,ai",
+    "paraphrase": "Гипотезы, MVP, бизнес-результат, ограничения LLM и приоритизация.",
+    "verification": "Доступная публикация, актуальность работодателем не подтверждена",
+    "checked_on": "2026-12-04"
+  },
+  {
+    "id": "V04",
+    "employer": "QAMQOR KAZAKHSTAN",
+    "role": "Junior PM / Scrum Master",
+    "url": "https://notajob.pro/vacancies/17774",
+    "published": "Относительная дата на сайте",
+    "tags": "agile,jira,communication,planning,requirements,backlog,sdlc",
+    "paraphrase": "Организация Scrum-встреч, сбор требований, трекеры и базовый SDLC.",
+    "verification": "Доступная публикация",
+    "checked_on": "2026-12-04"
+  },
+  {
+    "id": "V05",
+    "employer": "Wooppay",
+    "role": "Junior Delivery Project Manager",
+    "url": "https://poiskraboty.kz/vacancies/164765/junior-delivery-project-manager",
+    "published": "Обновлено 14 дней назад",
+    "tags": "agile,jira,communication,planning,risks,sdlc,sql",
+    "paraphrase": "Синхронизация команды, отчётность, релизы; SQL и API как преимущество.",
+    "verification": "Доступная публикация; исходный hh 139088817",
+    "checked_on": "2026-12-04"
+  },
+  {
+    "id": "V06",
+    "employer": "WonderBrains agency",
+    "role": "Delivery Manager",
+    "url": "https://taylor.kz/jobs/delivery-manager-at-wonderbrains-agency",
+    "published": "Ноябрь 2026 по индексу",
+    "tags": "agile,communication,planning,risks,english",
+    "paraphrase": "Сложные software-проекты, бюджеты, клиенты, Agile; PMP/PRINCE2 как плюс.",
+    "verification": "Агрегатор; международная удалённая роль",
+    "checked_on": "2026-12-04"
+  },
+  {
+    "id": "V07",
+    "employer": "Forte Group",
+    "role": "Delivery Manager",
+    "url": "https://taylor.kz/jobs/menedzer-po-postavke-po-at-forte-group",
+    "published": "Октябрь 2026 по индексу",
+    "tags": "agile,communication,sdlc,ai,english",
+    "paraphrase": "Несколько Agile-команд, развитие инженеров, software delivery, QA/DevOps/SRE и AI.",
+    "verification": "Агрегатор; исходный DOU, международная роль",
+    "checked_on": "2026-12-04"
+  },
+  {
+    "id": "V08",
+    "employer": "Beeline",
+    "role": "Product Owner KYC Onboarding",
+    "url": "https://kz.joblum.com/job/product-owner-kyc-onboarding/2081592",
+    "published": "02.12.2026",
+    "tags": "agile,jira,communication,backlog,metrics,sql,requirements,risks",
+    "paraphrase": "Продуктовая воронка, SQL, Scrum/Kanban, Jira/Confluence, регуляторные ограничения.",
+    "verification": "Публикация Joblum, также найдена в hh.kz",
+    "checked_on": "2026-12-04"
+  },
+  {
+    "id": "V09",
+    "employer": "Credit365 Kazakhstan",
+    "role": "Product Owner",
+    "url": "https://kz.finder.work/vacancy/256242554",
+    "published": "24.09.2026",
+    "tags": "agile,communication,backlog,metrics,sdlc",
+    "paraphrase": "Воронка, LTV/CAC, A/B, backlog/roadmap, качество релизов и эффект изменений.",
+    "verification": "Актуальна по агрегатору",
+    "checked_on": "2026-12-04"
+  },
+  {
+    "id": "V10",
+    "employer": "Tele2/Altel",
+    "role": "Product Owner",
+    "url": "https://kz.finder.work/vacancy/285202968",
+    "published": "06.10.2026",
+    "tags": "jira,communication,backlog,metrics,requirements",
+    "paraphrase": "Методология KPI, бизнес-правила, интеграции, приоритеты и Jira/Confluence.",
+    "verification": "Актуальна по агрегатору",
+    "checked_on": "2026-12-04"
+  }
+]

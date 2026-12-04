@@ -1,0 +1,15 @@
+node_modules/
+__pycache__/
+.venv/
+.env
+*.token
+*.tar.gz
+renders/
+.DS_Store
+
+.hallmark/before/
+.hallmark/after/
+.hallmark/rendered/
+.hallmark/before.json
+.hallmark/before.txt
+.hallmark/compare.html

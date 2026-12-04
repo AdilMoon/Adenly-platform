@@ -1,0 +1,86 @@
+[
+  {
+    "competency": "Работа с командой и стейкхолдерами",
+    "count": 10,
+    "percent": 100,
+    "band": ">=50%",
+    "vacancy_ids": "V01, V02, V03, V04, V05, V06, V07, V08, V09, V10"
+  },
+  {
+    "competency": "Agile / Scrum / Kanban",
+    "count": 7,
+    "percent": 70,
+    "band": ">=50%",
+    "vacancy_ids": "V01, V04, V05, V06, V07, V08, V09"
+  },
+  {
+    "competency": "Jira / инструменты документации",
+    "count": 6,
+    "percent": 60,
+    "band": ">=50%",
+    "vacancy_ids": "V01, V02, V04, V05, V08, V10"
+  },
+  {
+    "competency": "Планирование ресурсов, сроков или спринтов",
+    "count": 5,
+    "percent": 50,
+    "band": ">=50%",
+    "vacancy_ids": "V01, V02, V04, V05, V06"
+  },
+  {
+    "competency": "Риски, изменения или зависимости",
+    "count": 5,
+    "percent": 50,
+    "band": ">=50%",
+    "vacancy_ids": "V01, V02, V05, V06, V08"
+  },
+  {
+    "competency": "Продуктовые или delivery-метрики",
+    "count": 5,
+    "percent": 50,
+    "band": ">=50%",
+    "vacancy_ids": "V01, V03, V08, V09, V10"
+  },
+  {
+    "competency": "Требования или бизнес-правила",
+    "count": 5,
+    "percent": 50,
+    "band": ">=50%",
+    "vacancy_ids": "V02, V03, V04, V08, V10"
+  },
+  {
+    "competency": "Бэклог или приоритизация",
+    "count": 5,
+    "percent": 50,
+    "band": ">=50%",
+    "vacancy_ids": "V03, V04, V08, V09, V10"
+  },
+  {
+    "competency": "SDLC / поставка ПО",
+    "count": 5,
+    "percent": 50,
+    "band": ">=50%",
+    "vacancy_ids": "V02, V04, V05, V07, V09"
+  },
+  {
+    "competency": "ИИ/ML в продукте или процессе",
+    "count": 3,
+    "percent": 30,
+    "band": "20-<50%",
+    "vacancy_ids": "V01, V03, V07"
+  },
+  {
+    "competency": "SQL",
+    "count": 2,
+    "percent": 20,
+    "band": "20-<50%",
+    "vacancy_ids": "V05, V08"
+  },
+  {
+    "competency": "Английский",
+    "count": 2,
+    "percent": 20,
+    "band": "20-<50%",
+    "vacancy_ids": "V06, V07"
+  }
+]

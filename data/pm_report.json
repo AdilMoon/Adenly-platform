@@ -1,0 +1,60 @@
+{
+  "mode": "template",
+  "model": null,
+  "generated_at": "2026-12-04T03:34:32.706197+00:00",
+  "facts": {
+    "total_stories": 20,
+    "implemented_ids": [
+      "AD-001",
+      "AD-002",
+      "AD-003",
+      "AD-004",
+      "AD-005",
+      "AD-006",
+      "AD-007",
+      "AD-008",
+      "AD-009",
+      "AD-010",
+      "AD-011",
+      "AD-012",
+      "AD-013",
+      "AD-014",
+      "AD-015"
+    ],
+    "metrics": {
+      "throughput": null,
+      "cycle_mean_days": null,
+      "cycle_p85_days": null,
+      "deployment_frequency_per_day": null,
+      "lead_time_median_hours": null,
+      "change_failure_rate": null,
+      "failed_deployment_recovery_median_hours": null,
+      "sample_sizes": {
+        "done": 0,
+        "cycle": 0,
+        "production_deployments": 0,
+        "lead_time": 0,
+        "recoveries": 0
+      }
+    },
+    "two_real_sprints_available": false
+  },
+  "draft": {
+    "summary": "В локальном бэклоге 20 историй. Фактические метрики двух спринтов ещё не собраны.",
+    "risks": [
+      {
+        "id": "R-04",
+        "evidence": "Нет результатов двух интервью",
+        "proposed_action": "Провести два интервью до расширения содержания"
+      }
+    ],
+    "missing_evidence": [
+      "Два завершённых спринта",
+      "Внешняя UAT",
+      "LLM-прогон и проверка"
+    ]
+  },
+  "generation_seconds": 0.0012,
+  "human_verification_required": true,
+  "verified_by_human": false
+}

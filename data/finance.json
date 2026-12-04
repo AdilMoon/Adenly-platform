@@ -1,0 +1,234 @@
+{
+  "currency": "KZT",
+  "assumptions": {
+    "hour_dev": 2500,
+    "fx_usd_kzt": 500,
+    "discount": 0.15,
+    "mau_paid_share": 0.15,
+    "subscription": 3000,
+    "variable_per_mau": 50,
+    "all_rates_except_cited_vps_are_assumptions": true
+  },
+  "capex": {
+    "development": 1600000,
+    "content": 240000,
+    "design": 150000,
+    "testing": 120000,
+    "training": 40000
+  },
+  "annual_opex": {
+    "infrastructure": 240000,
+    "support": 360000,
+    "content_updates": 180000,
+    "licenses": 0
+  },
+  "initial": 2150000,
+  "annual_opex_total": 780000,
+  "benefits": [
+    1200000,
+    3000000,
+    4800000
+  ],
+  "tco_3y": 4490000,
+  "roi_percent": 100.45,
+  "npv": 2537071.59,
+  "payback_years": 1.779,
+  "sensitivity": [
+    {
+      "scenario": "База",
+      "tco": 4490000,
+      "benefit": 9000000,
+      "roi_percent": 100.45
+    },
+    {
+      "scenario": "Затраты +30%",
+      "tco": 5837000.0,
+      "benefit": 9000000,
+      "roi_percent": 54.19
+    },
+    {
+      "scenario": "Эффект 50%",
+      "tco": 4490000,
+      "benefit": 4500000.0,
+      "roi_percent": 0.22
+    },
+    {
+      "scenario": "Оба отклонения",
+      "tco": 5837000.0,
+      "benefit": 4500000.0,
+      "roi_percent": -22.91
+    }
+  ],
+  "monthly_budget": [
+    {
+      "month": 1,
+      "mau": 50,
+      "development": 537500.0,
+      "infra": 20000,
+      "support": 30000,
+      "content": 15000,
+      "variable_cost": 2500,
+      "expense": 605000.0,
+      "revenue": 22500.0,
+      "balance": -582500.0
+    },
+    {
+      "month": 2,
+      "mau": 75,
+      "development": 537500.0,
+      "infra": 20000,
+      "support": 30000,
+      "content": 15000,
+      "variable_cost": 3750,
+      "expense": 606250.0,
+      "revenue": 33750.0,
+      "balance": -572500.0
+    },
+    {
+      "month": 3,
+      "mau": 100,
+      "development": 537500.0,
+      "infra": 20000,
+      "support": 30000,
+      "content": 15000,
+      "variable_cost": 5000,
+      "expense": 607500.0,
+      "revenue": 45000.0,
+      "balance": -562500.0
+    },
+    {
+      "month": 4,
+      "mau": 150,
+      "development": 537500.0,
+      "infra": 20000,
+      "support": 30000,
+      "content": 15000,
+      "variable_cost": 7500,
+      "expense": 610000.0,
+      "revenue": 67500.0,
+      "balance": -542500.0
+    },
+    {
+      "month": 5,
+      "mau": 200,
+      "development": 0,
+      "infra": 20000,
+      "support": 30000,
+      "content": 15000,
+      "variable_cost": 10000,
+      "expense": 75000,
+      "revenue": 90000.0,
+      "balance": 15000.0
+    },
+    {
+      "month": 6,
+      "mau": 300,
+      "development": 0,
+      "infra": 20000,
+      "support": 30000,
+      "content": 15000,
+      "variable_cost": 15000,
+      "expense": 80000,
+      "revenue": 135000.0,
+      "balance": 55000.0
+    },
+    {
+      "month": 7,
+      "mau": 400,
+      "development": 0,
+      "infra": 20000,
+      "support": 30000,
+      "content": 15000,
+      "variable_cost": 20000,
+      "expense": 85000,
+      "revenue": 180000.0,
+      "balance": 95000.0
+    },
+    {
+      "month": 8,
+      "mau": 550,
+      "development": 0,
+      "infra": 20000,
+      "support": 30000,
+      "content": 15000,
+      "variable_cost": 27500,
+      "expense": 92500,
+      "revenue": 247500.0,
+      "balance": 155000.0
+    },
+    {
+      "month": 9,
+      "mau": 700,
+      "development": 0,
+      "infra": 20000,
+      "support": 30000,
+      "content": 15000,
+      "variable_cost": 35000,
+      "expense": 100000,
+      "revenue": 315000.0,
+      "balance": 215000.0
+    },
+    {
+      "month": 10,
+      "mau": 850,
+      "development": 0,
+      "infra": 20000,
+      "support": 30000,
+      "content": 15000,
+      "variable_cost": 42500,
+      "expense": 107500,
+      "revenue": 382500.0,
+      "balance": 275000.0
+    },
+    {
+      "month": 11,
+      "mau": 1000,
+      "development": 0,
+      "infra": 20000,
+      "support": 30000,
+      "content": 15000,
+      "variable_cost": 50000,
+      "expense": 115000,
+      "revenue": 450000.0,
+      "balance": 335000.0
+    },
+    {
+      "month": 12,
+      "mau": 1200,
+      "development": 0,
+      "infra": 20000,
+      "support": 30000,
+      "content": 15000,
+      "variable_cost": 60000,
+      "expense": 125000,
+      "revenue": 540000.0,
+      "balance": 415000.0
+    }
+  ],
+  "year_1_expense": 3208750.0,
+  "break_even_mau_operating": 163,
+  "break_even_mau_including_capex_36m": 312,
+  "hosting": [
+    {
+      "option": "Публичное облако, плановая конфигурация",
+      "setup": 0,
+      "monthly": 20000,
+      "labor_monthly": 30000,
+      "three_year_total": 1800000
+    },
+    {
+      "option": "Собственный сервер, допущение",
+      "setup": 350000,
+      "monthly": 12000,
+      "labor_monthly": 50000,
+      "three_year_total": 2582000
+    },
+    {
+      "option": "Открытый стек на VPS, DO 2 GiB",
+      "setup": 0,
+      "monthly": 10200.0,
+      "labor_monthly": 35000,
+      "three_year_total": 1627200.0
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# Optional lab environment. Not started or configured by this delivery.
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - uptime-data:/app/data
+    restart: unless-stopped
+volumes:
+  uptime-data:

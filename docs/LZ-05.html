@@ -1,0 +1,49 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ЛЗ 5 — Adenly</title><style>@page{size:A4;margin:18mm}*{box-sizing:border-box}body{font:16px/1.7 "Segoe UI",Arial,sans-serif;color:#27263e;background:#f5f5fa;margin:0}main{max-width:1050px;margin:35px auto;background:white;padding:55px 65px}h1{font-size:38px;line-height:1.2;letter-spacing:-1px}h2{font-size:27px;margin:40px 0 15px;color:#57449a}h3{font-size:19px;margin-top:28px}p{margin:14px 0}table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.5;margin:20px 0;table-layout:fixed}th,td{border:1px solid #e5e1ef;padding:11px 12px;vertical-align:top;overflow-wrap:anywhere}th{background:#ede8f8;text-align:left}tr:nth-child(even){background:#faf9fc}pre{background:#f4f1fa;padding:20px;white-space:pre-wrap;font:13px/1.6 Consolas,monospace;overflow-wrap:anywhere}img{width:100%}a{color:#674bb2;overflow-wrap:anywhere}.kicker{color:#9c82c9;letter-spacing:2px;font-weight:700;font-size:12px}.status{border-left:4px solid #9b80d7;padding:15px 20px;background:#f4f0fa}.lab{border-top:1px solid #e5dfef;margin-top:45px;padding-top:15px}.intro{color:#737088}nav a{display:block;font-size:15px;margin:5px 0}footer{font-size:12px;color:#888}@media(max-width:700px){main{margin:0;padding:25px 19px}h1{font-size:29px}table{font-size:11px}th,td{padding:7px}h2{font-size:24px}}@media print{body{background:white;font-size:11pt}main{padding:0;margin:0;max-width:none}.cover,.lab{break-before:page}h2,h3{break-after:avoid}tr{break-inside:avoid}a{color:inherit;text-decoration:none}.no-print{display:none}table{font-size:9pt}.status{background:none}}</style><main><section class="lab" id="lz-5"><div class="kicker">ЛАБОРАТОРНАЯ РАБОТА 05</div><h2>WBS, релизы, зависимости и capacity</h2><p class="intro">Цель: Ограничить обязательства команды доступным временем и явными зависимостями.</p><h3>5.1. WBS до третьего уровня</h3>
+<pre>1. Управление и discovery
+  1.1. Инициация
+    1.1.1. Устав и критерии
+    1.1.2. Роли и коммуникации
+  1.2. Требования
+    1.2.1. Два интервью
+    1.2.2. Story map и НФТ
+2. Учебный продукт
+  2.1. Интерфейс
+    2.1.1. Дизайн-система и мобильный экран
+    2.1.2. Каталог и маршрут
+  2.2. Обучение
+    2.2.1. Движок и ответы
+    2.2.2. Аудирование и карточки
+  2.3. Данные
+    2.3.1. Локальный прогресс
+    2.3.2. Экспорт и валидация импорта
+3. Качество и выпуск
+  3.1. Контент
+    3.1.1. Набор фраз
+    3.1.2. Экспертная редактура
+  3.2. Инженерная проверка
+    3.2.1. Unit/UI и сканирование
+    3.2.2. CI и rollback
+  3.3. Приёмка
+    3.3.1. Внешняя UAT
+    3.3.2. Передача и защита</pre>
+<table><thead><tr><th>Пакет</th><th>Результат и граница</th><th>Приёмка</th><th>План, ч</th></tr></thead><tbody><tr><td>1.2</td><td>Наблюдения интервью и проверяемые требования; без разработки</td><td>Два фактических протокола и согласованный backlog</td><td>40</td></tr><tr><td>2.1</td><td>Адаптивные основные экраны; без кабинета преподавателя</td><td>Сценарии на 360/390/768/1440 px</td><td>70</td></tr><tr><td>2.2</td><td>Проверка ответов, аудирование и интервалы</td><td>Эталоны проверены; интервалы покрыты тестами</td><td>80</td></tr><tr><td>2.3</td><td>Локальное хранение и перенос JSON; без аккаунта</td><td>Негативный импорт и восстановление без потерь</td><td>40</td></tr><tr><td>3.2</td><td>Тесты, workflow и инструкция выпуска</td><td>Локальные проверки плюс подтверждённый remote run</td><td>50</td></tr></tbody></table>
+<h3>5.2. Три инкремента на пятнадцать недель</h3>
+<table><thead><tr><th>Веха</th><th>Плановая дата</th><th>Цель и содержание</th><th>Gate готовности</th></tr></thead><tbody><tr><td>M1, W4</td><td>03.01.2027</td><td>Подтверждённые требования; урок, словарь, local-only данные</td><td>Интервью, устав, нет P0/P1 в основном пути</td></tr><tr><td>M2, W8</td><td>31.01.2027</td><td>Качество, повторение, восстановление, риски и экономика</td><td>Редактура; бюджет сходится; план тестов; риск ≥16 имеет меру</td></tr><tr><td>M3, W15</td><td>21.03.2027</td><td>Пилот, наблюдаемость, внешняя UAT и защита</td><td>Фактические метрики и отзывы; подписанный протокол приёмки либо честный список отказов</td></tr></tbody></table>
+<p>Статическая первая версия построена до планового начала учебных недель и служит заготовкой, а не доказательством прохождения всех вех. Даты основаны на допущении старта 07.12.2026 и подлежат замене на календарь вуза. Внешняя приёмка обязательна для M3, даже если код уже запускается.</p>
+<h3>5.3. Зависимости и их владельцы</h3>
+<table><thead><tr><th>ID</th><th>Внешняя зависимость</th><th>Предлагаемый владелец</th><th>Срок подтверждения</th><th>Если не подтверждена</th></tr></thead><tbody><tr><td>D-01</td><td>Преподаватель языка для редактуры</td><td>Ашимбай Кайсар</td><td>14.12.2026</td><td>Оставить прототип закрытым, не заявлять качество курса</td></tr><tr><td>D-02</td><td>Участники двух интервью и пилота</td><td>Жайрбек Арнур</td><td>14.12.2026</td><td>Не расширять серверные функции; повторить поиск через вуз</td></tr><tr><td>D-03</td><td>Команда для независимой UAT</td><td>Есеркенов Абдулазиз</td><td>25.01.2027</td><td>Перенести внешний gate, перечислить непроверенные сценарии</td></tr><tr><td>D-04</td><td>Аккаунт и правила командного GitHub</td><td>Есеркенов Абдулазиз</td><td>10.12.2026</td><td>Продолжить локально; remote CI считать ненастроенным</td></tr><tr><td>D-05</td><td>Уточнённое расписание семестра</td><td>Жайрбек Арнур</td><td>07.12.2026</td><td>Применять недели W1–W15, не обещать календарный срок</td></tr></tbody></table>
+<pre>flowchart TD
+  D1[Языковой эксперт] --&gt; C[Редактура контента]
+  D2[Пилотная группа] --&gt; I[Интервью]
+  I --&gt; B[Приоритизация]
+  B --&gt; APP[Инкремент]
+  C --&gt; UAT[Внешняя UAT]
+  APP --&gt; UAT
+  D3[Другая команда] --&gt; UAT
+  D4[Командный GitHub] --&gt; CI[CI и review]
+  CI --&gt; UAT
+  UAT --&gt; G[Решение о пилоте]</pre>
+<h3>5.4. Топология, RACI и доступное время</h3>
+<p>Предлагается одна кросс-функциональная команда вокруг пользовательского пути. Отдельная платформенная команда для четырёх студентов нецелесообразна. Предложение ролей: Жайрбек Арнур — координация и BA; Байгул Шынгыс — интерфейс и UX; Ашимбай Кайсар — контент и учебные сценарии; Есеркенов Абдулазиз — QA и выпуск. Это рабочее распределение, а не подтверждённое согласие участников.</p>
+<table><thead><tr><th>Артефакт</th><th>Арнур</th><th>Шынгыс</th><th>Кайсар</th><th>Абдулазиз</th></tr></thead><tbody><tr><td>Устав и бизнес-кейс</td><td>A/R</td><td>C</td><td>C</td><td>C</td></tr><tr><td>Требования</td><td>A/R</td><td>C</td><td>R</td><td>C</td></tr><tr><td>Интерфейс</td><td>C</td><td>A/R</td><td>C</td><td>C</td></tr><tr><td>Контент</td><td>C</td><td>C</td><td>A/R</td><td>C</td></tr><tr><td>Проверки и выпуск</td><td>C</td><td>R</td><td>C</td><td>A/R</td></tr><tr><td>Финальная приёмка</td><td>A</td><td>R</td><td>R</td><td>R</td></tr></tbody></table>
+<p>R — выполняет, A — отвечает за решение, C — консультирует. Внешний принимающий участник для UAT назначается отдельно. Брутто-capacity: 4 × 8 ч/нед. × 15 нед. = 480 ч. После 20% на учёбу, координацию и отсутствия: 384 ч. Из них 40 ч резерв, обязательства не более 344 ч. Оценочные пакеты: discovery/PM 40, интерфейс 70, движок 80, данные 40, качество/CI 50, контент/защита 64 = 344 ч. Коммерческие 880 ч из ЛЗ 3 в этот лимит не входят; при появлении требования полной платформы понадобится отдельное финансирование и план.</p><div class="status"><strong>Статус:</strong> WBS, даты-допущения, RACI и расчёт capacity готовы. Внешние зависимости не подтверждены.</div></section></main></html>

@@ -1,0 +1,38 @@
+{
+  "scope": "app",
+  "depth": "full",
+  "routes": [
+    "home",
+    "courses",
+    "learn",
+    "vocabulary",
+    "practice",
+    "progress"
+  ],
+  "files": {
+    "edit": [
+      "dist/index.html",
+      "dist/app.mjs",
+      "dist/styles.css"
+    ],
+    "create": [
+      "dist/tokens.css",
+      "dist/base.css"
+    ],
+    "delete": []
+  },
+  "preserved": [
+    "handlers, routes, fields and data",
+    "Manrope and violet / coral brand"
+  ],
+  "material": [
+    "real course content",
+    "local progress"
+  ],
+  "absent": [
+    "customer metrics",
+    "testimonials",
+    "customer logos"
+  ],
+  "renderer": "pending static sweep; native browser checks separately"
+}

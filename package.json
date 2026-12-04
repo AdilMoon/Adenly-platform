@@ -1,0 +1,20 @@
+{
+  "name": "adenly",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test scripts/engine.test.mjs",
+    "check": "node --check dist/app.mjs && node --check dist/content.mjs && node --check dist/engine.mjs",
+    "lint": "eslint dist/*.mjs scripts/*.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "globals": "17.15.0"
+  }
+}

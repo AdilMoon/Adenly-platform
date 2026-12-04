@@ -1,0 +1,16 @@
+{
+  "throughput": null,
+  "cycle_mean_days": null,
+  "cycle_p85_days": null,
+  "deployment_frequency_per_day": null,
+  "lead_time_median_hours": null,
+  "change_failure_rate": null,
+  "failed_deployment_recovery_median_hours": null,
+  "sample_sizes": {
+    "done": 0,
+    "cycle": 0,
+    "production_deployments": 0,
+    "lead_time": 0,
+    "recoveries": 0
+  }
+}
