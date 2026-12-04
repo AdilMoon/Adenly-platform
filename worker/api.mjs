@@ -19,7 +19,7 @@ async function readBody(request){
 }
 export async function handleApi(request,env){
  const url=new URL(request.url);if(url.pathname!=='/api/account')return json({error:'Не найдено.'},404);
- const user=identity(request);if(!user)return json({user:null,account:null,error:'Войди через ChatGPT.'},401);
+ const user=identity(request);if(!user)return json({user:null,account:null,error:'Войди в аккаунт.'},401);
  if(!['GET','POST','PUT'].includes(request.method))return json({error:'Метод не поддерживается.'},405);
  if(request.method!=='GET'&&request.headers.get('Origin')!==url.origin)return json({error:'Недопустимый источник запроса.'},403);
  if(!env.DB)return json({error:'Хранилище пока недоступно.'},503);
