@@ -1,5 +1,6 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {initialState,grade,schedule,streak,dayKey,finishLesson,validateState} from '../dist/engine.mjs';import {courses,lessons,words,questionsFor} from '../dist/content.mjs';
-import {recordAnswers,recordSession,practiceWords,practiceQuestions} from '../dist/engine.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {initialState,grade,schedule,streak,dayKey,finishLesson,validateState} from '../dist/engine.mjs';import {courses,lessons,words,dialogues,questionsFor} from '../dist/content.mjs';
+import {recordAnswers,enrollWords,studyPool,buildPairsRound,recordSession,practiceWords,practiceQuestions} from '../dist/engine.mjs';
+import {applyGameSession} from '../dist/gamification.mjs';
 test('Диктант различает турецкие I/İ и принимает типографский апостроф',()=>{assert.ok(grade('iyiyim',['İyiyim'],'tr-TR'));assert.ok(grade('ışık',['IŞIK'],'tr-TR'));assert.ok(grade("J'ai faim",['J’ai faim'],'fr-FR'));assert.ok(!grade('ou',['où'],'fr-FR'));});
 test('Микс не предлагает два эквивалентных верных ответа из своих слов',()=>{const w={id:'custom-test',word:'Hi',translation:'привет'},pool=[w,{translation:'Привет!'},{translation:'Да'},{translation:'Нет'},{translation:'Спасибо'},{translation:'ДА'}];const [q]=practiceQuestions([w],pool,'daily');assert.equal(q.options.filter(x=>grade(x,q.accepted)).length,1);assert.equal(q.options.length,4);const [dictation]=practiceQuestions([w],pool,'typing');assert.deepEqual(dictation.accepted,['Hi']);assert.equal(practiceQuestions([w],[w],'daily')[0].kind,'input');});
 test('Старые копии получают новые настройки без потери XP и слов',()=>{const s=initialState();delete s.preferences;delete s.sessions;delete s.mistakes;s.xp=123;const restored=validateState(s);assert.equal(restored.xp,123);assert.equal(restored.preferences.theme,'light');assert.deepEqual(restored.sessions,[]);});
@@ -16,3 +17,38 @@ test('Повторный урок не ухудшает лучший резул�
 test('Импорт отклоняет повреждённый словарь и отрицательные метрики',()=>{assert.throws(()=>validateState({...initialState(),customWords:[{}]}));assert.throws(()=>validateState({...initialState(),xp:-1}));assert.throws(()=>validateState({...initialState(),activity:{a:{xp:1,minutes:-1,lessons:1}}}));assert.doesNotThrow(()=>validateState(initialState()));});
 test('В шести курсах 26 уроков, 156 уникальных слов',()=>{assert.equal(courses.length,6);assert.equal(lessons.length,26);assert.equal(words.length,156);assert.equal(new Set(words.map(x=>x.id)).size,words.length);});
 test('В каждом выборе есть ровно один верный вариант и 4 различных значения',()=>{for(const l of lessons)for(const q of questionsFor(l)){assert.equal(q.options.filter(x=>grade(x,q.accepted)).length,1);assert.equal(new Set(q.options).size,4);}});
+test('Варианты перемешиваются по seed, поддерживают сборку фраз и режим без аудио',()=>{
+ const lesson=lessons.find(l=>l.id==='en-2');
+ const runA=questionsFor(lesson,{seed:11}),runB=questionsFor(lesson,{seed:97}),noAudio=questionsFor(lesson,{seed:11,audio:false});
+ assert.notDeepEqual(runA.map(q=>q.options),runB.map(q=>q.options));
+ const buildQ=runA.find(q=>q.kind==='build');
+ assert.ok(buildQ&&Array.isArray(buildQ.bank)&&buildQ.bank.length>=2);
+ for(const token of buildQ.word.word.split(/\s+/))assert.ok(buildQ.bank.some(t=>t.text===token));
+ assert.ok(noAudio.every(q=>q.kind!=='listen'&&q.kind!=='dictation'));
+});
+test('Ответы урока ставятся в интервальное повторение, а пул карточек не берёт закрытые темы',()=>{
+ const enLessons=lessons.filter(l=>l.lang==='en'),enWords=words.filter(w=>w.lang==='en');
+ let s=initialState();
+ assert.equal(studyPool(s,enWords,enLessons).length,6);
+ s=enrollWords(s,[{id:'en-0-0',correct:true},{id:'en-0-1',correct:false}],1000);
+ assert.equal(s.reviews['en-0-0'].interval,1);
+ assert.equal(s.reviews['en-0-1'].interval,0);
+ s=enrollWords(s,[{id:'en-0-0',correct:false}],5000);
+ assert.equal(s.reviews['en-0-0'].interval,0);
+});
+test('Пары слов и диалоги работают для всех шести языков и начисляют игровой прогресс',()=>{
+ for(const c of courses){
+  const s={...initialState(),language:c.id},round=buildPairsRound(s,words,42);
+  assert.equal(round.pairs.length,6);
+  assert.equal(new Set(round.left.map(x=>x.id)).size,6);
+  assert.equal(new Set(round.right.map(x=>x.id)).size,6);
+  const langDialogues=dialogues.filter(d=>d.lang===c.id);
+  assert.ok(langDialogues.length>=1);
+  for(const d of langDialogues)for(const t of d.turns){assert.equal(t.distractors.length,3);assert.ok(!t.distractors.some(x=>grade(x,[t.reply],c.locale)));}
+ }
+ let s=recordSession(initialState(),{mode:'pairs',total:6,correct:6,seconds:40});
+ s=recordSession(s,{mode:'dialogue',total:3,correct:3,seconds:35});
+ assert.equal(s.sessions.length,2);
+ assert.equal(applyGameSession(s,{mode:'pairs',total:6,correct:6},'2026-12-05').earned,18);
+ assert.equal(applyGameSession(s,{mode:'dialogue',total:3,correct:3},'2026-12-05').earned,9);
+});

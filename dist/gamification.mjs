@@ -32,12 +32,13 @@ export function dailyMissions(state,key){
  return missionDefinitions.map(m=>({...m,value:Math.min(m.target,values[m.id]),complete:values[m.id]>=m.target,claimed:d.claimed.includes(m.id),reward:20}));
 }
 export function longestStreak(activity){
- const dates=Object.keys(activity).filter(d=>validDay(d)&&activity[d].minutes>0).sort();let best=0,run=0,previous=-Infinity;
+ const active=d=>validDay(d)&&((activity[d]?.minutes||0)>0||(activity[d]?.lessons||0)>0||(activity[d]?.xp||0)>0);
+ const dates=Object.keys(activity).filter(active).sort();let best=0,run=0,previous=-Infinity;
  for(const date of dates){const n=Date.parse(date)/86400000;run=n===previous+1?run+1:1;best=Math.max(best,run);previous=n;}return best;
 }
 export function weekProgress(activity,key){
  const today=new Date(key+'T12:00:00Z'),offset=(today.getUTCDay()+6)%7,monday=Date.parse(key)-offset*86400000;
- const days=Array.from({length:7},(_,i)=>{const date=new Date(monday+i*86400000).toISOString().slice(0,10);return {date,active:(activity[date]?.minutes||0)>0,today:date===key};});
+ const days=Array.from({length:7},(_,i)=>{const date=new Date(monday+i*86400000).toISOString().slice(0,10),a=activity[date];return {date,active:Boolean(a&&(a.minutes>0||a.lessons>0||a.xp>0)),today:date===key};});
  return {days,active:days.filter(d=>d.active).length,target:3};
 }
 export function achievementsFor(state){
@@ -58,7 +59,7 @@ export function achievementsFor(state){
  ].map(([id,title,description,value,target,unit,action])=>({id,title,description,value:Math.min(target,value),target,unit,action,unlocked:!!state.game?.achievements[id]||value>=target,date:state.game?.achievements[id]||null}));
 }
 export function applyGameSession(state,{mode,total=0,correct=0,reviewIds=[]},key){
- if(!validDay(key)||!['lesson','daily','recovery','typing','listening','placement','flash'].includes(mode)||!count(total)||!count(correct)||correct>total)throw Error('Неверный результат занятия.');
+ if(!validDay(key)||!['lesson','daily','recovery','typing','listening','placement','flash','pairs','dialogue'].includes(mode)||!count(total)||!count(correct)||correct>total)throw Error('Неверный результат занятия.');
  const s=structuredClone(state);s.game=validateGame(s.game,s.customWords);const d=s.game.days[key]||emptyDay();s.game.days[key]=d;
  const known=new Set([...words,...s.customWords].map(w=>w.id));if(!Array.isArray(reviewIds)||reviewIds.some(id=>!known.has(id)))throw Error('Неизвестная карточка.');
  const oldWords=d.words.length;d.words=[...new Set([...d.words,...reviewIds])];
