@@ -1,0 +1,15 @@
+{
+  "project_id": "08796b43-76d5-4b3c-9b3c-c78e1d2557d6",
+  "service_id": "8a7e2dda-f193-44a1-b9d8-42c992df7867",
+  "environment_id": "e4f84a3e-8332-411d-9238-93323b5996ce",
+  "volume_id": "331f2657-8432-4566-9fad-c343d77f3948",
+  "project_name": "Adenly",
+  "service_name": "adenly",
+  "volume_mount": "/data",
+  "account_plan_observed": "Trial: 30 days or $5 of included credits",
+  "paid_subscription_authorized": false,
+  "source_repository": "AdilMoon/Adenly-platform",
+  "status": "Infrastructure staged; source connection and deployment pending",
+  "public_url": null,
+  "observed_on": "2026-12-04"
+}
