@@ -9,7 +9,25 @@
   "account_plan_observed": "Trial: 30 days or $5 of included credits",
   "paid_subscription_authorized": false,
   "source_repository": "AdilMoon/Adenly-platform",
-  "status": "Infrastructure staged; source connection and deployment pending",
-  "public_url": null,
+  "status": "Deployed; public site and independent account sessions verified",
+  "public_url": "https://adenly-production.up.railway.app",
+  "deployment_id": "22c7ec76-b69e-4ea7-a3cd-29d5946e3067",
+  "deployed_source_commit": "6733aec172f7ed9c74cfefda43a0e7d794c5a1c4",
+  "verified_at": "2026-12-04T07:36:09.413Z",
+  "verification": {
+    "health_status": 200,
+    "anonymous_account_status": 401,
+    "registration": true,
+    "independent_login_sessions": 2,
+    "synced_xp": 120,
+    "synced_lessons": 1,
+    "synced_custom_words": 1,
+    "synced_favorites": 1,
+    "synced_achievements": true,
+    "reverse_sync": true,
+    "stale_revision_status": 409,
+    "logout_isolation": true,
+    "physical_phone_tested": false
+  },
   "observed_on": "2026-12-04"
 }
