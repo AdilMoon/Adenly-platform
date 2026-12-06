@@ -1,9 +1,9 @@
 import http from 'node:http';import {readFile} from 'node:fs/promises';import path from 'node:path';import {fileURLToPath} from 'node:url';
-import {handleApi} from '../worker/api.mjs';import {createAuth} from './auth.mjs';
+import {handleApi} from '../worker/api.mjs';import {createAuth} from './auth.mjs';import {createAssistant} from './assistant.mjs';
 const root=path.resolve(fileURLToPath(new URL('../dist/',import.meta.url))),types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
 const csp="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
 export function createAdenlyServer({DB,origin}){
- const auth=createAuth(DB,origin),expected=new URL(origin);if(expected.origin!==origin)throw Error('ADENLY_ORIGIN must be an origin without a path or trailing slash.');
+ const auth=createAuth(DB,origin),assistant=createAssistant({origin}),expected=new URL(origin);if(expected.origin!==origin)throw Error('ADENLY_ORIGIN must be an origin without a path or trailing slash.');
  return http.createServer({requestTimeout:15000,headersTimeout:10000},async(req,res)=>{try{
   const url=new URL(req.url,origin);let response;
   if(url.pathname==='/healthz'&&['GET','HEAD'].includes(req.method)){
@@ -16,6 +16,7 @@ export function createAdenlyServer({DB,origin}){
   const forwarded=expected.protocol==='https:'&&typeof req.headers['x-forwarded-for']==='string'?req.headers['x-forwarded-for'].split(',').at(-1)?.trim():'';
   const clientIp=forwarded||req.socket.remoteAddress||'unknown';
   if(url.pathname.startsWith('/api/auth/'))response=await auth.handle(request,clientIp);
+  else if(url.pathname.startsWith('/api/assistant'))response=await assistant.handle(request,clientIp);
   else if(url.pathname.startsWith('/api/')){
    const user=await auth.user(request);if(user){headers.set('oai-authenticated-user-id',user.id);headers.set('oai-authenticated-user-email',user.email);}
    response=await handleApi(new Request(request,{headers}),{DB});

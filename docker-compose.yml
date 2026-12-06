@@ -22,6 +22,8 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:4173:4173"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       NODE_ENV: development
       HOST: 0.0.0.0
@@ -29,6 +31,7 @@ services:
       ADENLY_ORIGIN: ${ADENLY_ORIGIN:-http://127.0.0.1:4173}
       DATABASE_URL: postgresql://${POSTGRES_USER:-adenly}:${POSTGRES_PASSWORD:-adenly_local_dev}@postgres:5432/${POSTGRES_DB:-adenly}
       DATABASE_SSL: disable
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
 
 volumes:
   adenly_pgdata:
