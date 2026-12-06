@@ -1,5 +1,6 @@
 *
 !package.json
+!package-lock.json
 !server/
 !server/**
 !worker/
@@ -10,5 +11,6 @@
 !dist/**
 !scripts/
 !scripts/backup-db.mjs
+!scripts/sqlite-to-pg.mjs
 dist/server/
 dist/.openai/

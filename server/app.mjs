@@ -7,7 +7,7 @@ export function createAdenlyServer({DB,origin}){
  return http.createServer({requestTimeout:15000,headersTimeout:10000},async(req,res)=>{try{
   const url=new URL(req.url,origin);let response;
   if(url.pathname==='/healthz'&&['GET','HEAD'].includes(req.method)){
-   let ready=true;try{DB.sqlite.prepare('SELECT user_id FROM accounts LIMIT 0').all();DB.sqlite.prepare('SELECT id FROM auth_users LIMIT 0').all();}catch{ready=false;}
+   const ready=await DB.ready();
    res.writeHead(ready?200:503,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(req.method==='HEAD'?undefined:JSON.stringify({status:ready?'ok':'unavailable'}));return;
   }
   if(req.headers.host!==expected.host){res.writeHead(421);res.end('Unexpected host');return;}
@@ -17,7 +17,7 @@ export function createAdenlyServer({DB,origin}){
   const clientIp=forwarded||req.socket.remoteAddress||'unknown';
   if(url.pathname.startsWith('/api/auth/'))response=await auth.handle(request,clientIp);
   else if(url.pathname.startsWith('/api/')){
-   const user=auth.user(request);if(user){headers.set('oai-authenticated-user-id',user.id);headers.set('oai-authenticated-user-email',user.email);}
+   const user=await auth.user(request);if(user){headers.set('oai-authenticated-user-id',user.id);headers.set('oai-authenticated-user-email',user.email);}
    response=await handleApi(new Request(request,{headers}),{DB});
   }else if(!['GET','HEAD'].includes(req.method))response=new Response('Method not allowed',{status:405});
   else {
