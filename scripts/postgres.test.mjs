@@ -1,6 +1,7 @@
-import test from 'node:test';import assert from 'node:assert/strict';import http from 'node:http';
+import test from 'node:test';import assert from 'node:assert/strict';import http from 'node:http';import os from 'node:os';import path from 'node:path';import {mkdtemp,rm} from 'node:fs/promises';
 import {DatabaseSync} from 'node:sqlite';
 import {toPostgresSql,createPostgresDatabase} from '../server/postgres.mjs';
+import {findPostgresBinaries,ensureLocalPostgres} from '../server/local-pg.mjs';
 import {createDatabase} from '../server/database.mjs';
 import {createAdenlyServer} from '../server/app.mjs';
 import {serverConfig} from '../server/config.mjs';
@@ -129,5 +130,40 @@ test('Миграция SQLite -> PostgreSQL переносит пользова�
  }finally{
   sqliteDb.close();
   await pgDb.close();
+ }
+});
+
+test('Реальный сервер PostgreSQL 17 проходит миграции, пул pg, регистрацию и синхронизацию по TCP',{skip:!findPostgresBinaries()},async()=>{
+ const tempRoot=await mkdtemp(path.join(os.tmpdir(),'adenly-real-pg-'));
+ const port=15400+Math.floor(Math.random()*500);
+ let cluster=null,DB=null;
+ try{
+  cluster=await ensureLocalPostgres({dataDir:path.join(tempRoot,'pgdata'),port,dbName:'adenly_test'});
+  assert.ok(cluster?.url);
+  DB=await createPostgresDatabase(cluster.url,{ssl:'disable',max:4});
+  assert.equal(await DB.ready(),true);
+  const server=createAdenlyServer({DB,origin:'http://adenly.test'});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const base='http://127.0.0.1:'+server.address().port;
+  const call=(route,method='GET',body,cookie='')=>new Promise((resolve,reject)=>{const req=http.request(base+route,{method,headers:{Host:'adenly.test',Origin:'http://adenly.test','Content-Type':'application/json',Cookie:cookie}},res=>{const chunks=[];res.on('data',x=>chunks.push(x));res.on('end',()=>resolve(new Response(Buffer.concat(chunks),{status:res.statusCode,headers:Object.fromEntries(Object.entries(res.headers).map(([k,v])=>[k,Array.isArray(v)?v.join(', '):v]))})));});req.on('error',reject);req.end(body?JSON.stringify(body):undefined);});
+  try{
+   const creds={email:'realpg@example.invalid',password:'Real-postgres-17-pass'};
+   const reg=await call('/api/auth/register','POST',creds);
+   assert.equal(reg.status,201);
+   const cookie=reg.headers.get('set-cookie').split(';')[0];
+   const cfg=await (await call('/api/auth/config','GET',null,cookie)).json();
+   assert.equal(cfg.engine,'postgres');
+   assert.equal(cfg.sessions,1);
+   const user=(await (await call('/api/account','GET',null,cookie)).json()).user;
+   const saved=await call('/api/account','POST',{accountId:user.id,state:{...initialState(),name:'Карина',xp:320}},cookie);
+   assert.equal(saved.status,201);
+   const fetched=await (await call('/api/account','GET',null,cookie)).json();
+   assert.equal(fetched.account.state.xp,320);
+   assert.equal(fetched.account.revision,1);
+  }finally{await new Promise(resolve=>server.close(resolve));}
+ }finally{
+  if(DB)await DB.close();
+  cluster?.stop();
+  await rm(tempRoot,{recursive:true,force:true});
  }
 });
