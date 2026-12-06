@@ -40,7 +40,7 @@ export async function ensureLocalPostgres({dataDir='.adenly/pgdata',port=5433,db
   if(existsSync(resolvedDir))rmSync(resolvedDir,{recursive:true,force:true});
   execFileSync(bins.initdb,['-D',resolvedDir,'-U',user,'-A','scram-sha-256',`--pwfile=${passFile}`,'-E','UTF8','--locale=C'],{stdio:'ignore'});
  }
- let running=false;
+ let running;
  try{execFileSync(bins.pgCtl,['-D',resolvedDir,'status'],{stdio:'ignore'});running=true;}catch{running=false;}
  if(!running){
   execFileSync(bins.pgCtl,['-D',resolvedDir,'-l',logFile,'-w','-o',`-p ${port} -h 127.0.0.1`,'start'],{stdio:'ignore'});
