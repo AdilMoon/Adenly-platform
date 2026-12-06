@@ -1,6 +1,6 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {initialState,grade,speechScore,schedule,streak,dayKey,finishLesson,validateState} from '../dist/engine.mjs';import {courses,lessons,words,dialogues,questionsFor} from '../dist/content.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {existsSync} from 'node:fs';import {initialState,grade,speechScore,schedule,streak,dayKey,finishLesson,validateState} from '../dist/engine.mjs';import {courses,lessons,words,dialogues,stories,questionsFor} from '../dist/content.mjs';
 import {recordAnswers,enrollWords,studyPool,buildPairsRound,recordSession,practiceWords,practiceQuestions} from '../dist/engine.mjs';
-import {applyGameSession} from '../dist/gamification.mjs';
+import {applyGameSession,achievementsFor} from '../dist/gamification.mjs';
 test('Диктант различает турецкие I/İ и принимает типографский апостроф',()=>{assert.ok(grade('iyiyim',['İyiyim'],'tr-TR'));assert.ok(grade('ışık',['IŞIK'],'tr-TR'));assert.ok(grade("J'ai faim",['J’ai faim'],'fr-FR'));assert.ok(!grade('ou',['où'],'fr-FR'));});
 test('Микс не предлагает два эквивалентных верных ответа из своих слов',()=>{const w={id:'custom-test',word:'Hi',translation:'привет'},pool=[w,{translation:'Привет!'},{translation:'Да'},{translation:'Нет'},{translation:'Спасибо'},{translation:'ДА'}];const [q]=practiceQuestions([w],pool,'daily');assert.equal(q.options.filter(x=>grade(x,q.accepted)).length,1);assert.equal(q.options.length,4);const [dictation]=practiceQuestions([w],pool,'typing');assert.deepEqual(dictation.accepted,['Hi']);assert.equal(practiceQuestions([w],[w],'daily')[0].kind,'input');});
 test('Старые копии получают новые настройки без потери XP и слов',()=>{const s=initialState();delete s.preferences;delete s.sessions;delete s.mistakes;s.xp=123;const restored=validateState(s);assert.equal(restored.xp,123);assert.equal(restored.preferences.theme,'light');assert.deepEqual(restored.sessions,[]);});
@@ -65,4 +65,25 @@ test('Аудирование 2.0 чередует распознавание и 
  assert.deepEqual(partial.words.map(w=>w.ok),[true,true,false,false]);
  let s=recordSession(initialState(),{mode:'speaking',total:5,correct:4,seconds:45});
  assert.equal(applyGameSession(s,{mode:'speaking',total:5,correct:4},'2026-12-06').earned,12);
+});
+test('Шесть курсов обеспечены проверенными фотографиями и двенадцатью сюжетами чтения в контексте',()=>{
+ const knownWords=new Set(words.map(w=>w.id));
+ assert.equal(stories.length,12);
+ for(const c of courses){
+  assert.ok(c.place&&c.photoAlt&&c.width>=1920&&c.height>=1000);
+  assert.equal(existsSync('dist/'+c.photo),true,`Missing photo dist/${c.photo}`);
+  const langStories=stories.filter(s=>s.lang===c.id);
+  assert.equal(langStories.length,2);
+  for(const st of langStories){
+   assert.ok(st.lines.length>=4);
+   assert.ok(st.options.includes(st.answer));
+   assert.ok(st.wordIds.every(id=>knownWords.has(id)));
+  }
+ }
+ let s=initialState();
+ for(let i=0;i<3;i++){
+  s=recordSession(s,{mode:'story',total:1,correct:1,seconds:50});
+  s=applyGameSession(s,{mode:'story',total:1,correct:1},'2026-12-06').state;
+ }
+ assert.equal(achievementsFor(s).find(b=>b.id==='reader')?.unlocked,true);
 });

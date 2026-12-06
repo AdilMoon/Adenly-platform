@@ -38,7 +38,7 @@ test('Блиц 60 секунд сохраняет личный рекорд, к�
  assert.equal(r1.comboBonus,10);
  assert.equal(r1.state.game.bestBlitz,10);
  assert.equal(r1.state.game.achievements.blitz,'2026-12-06');
- assert.equal(achievementsFor(r1.state).length,15);
+ assert.equal(achievementsFor(r1.state).length,16);
  const r2=applyGameSession(r1.state,{mode:'blitz',total:8,correct:7,maxCombo:3},'2026-12-06');
  assert.equal(r2.newBestBlitz,false);
  assert.equal(r2.state.game.bestBlitz,10);

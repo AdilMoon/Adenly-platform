@@ -1,6 +1,6 @@
 import http from 'node:http';import {readFile} from 'node:fs/promises';import path from 'node:path';import {fileURLToPath} from 'node:url';
 import {handleApi} from '../worker/api.mjs';import {createAuth} from './auth.mjs';import {createAssistant} from './assistant.mjs';
-const root=path.resolve(fileURLToPath(new URL('../dist/',import.meta.url))),types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
+const root=path.resolve(fileURLToPath(new URL('../dist/',import.meta.url))),types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.png':'image/png'};
 const csp="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
 export function createAdenlyServer({DB,origin}){
  const auth=createAuth(DB,origin),assistant=createAssistant({origin}),expected=new URL(origin);if(expected.origin!==origin)throw Error('ADENLY_ORIGIN must be an origin without a path or trailing slash.');
@@ -26,7 +26,7 @@ export function createAdenlyServer({DB,origin}){
    if(!response){
     const relative=decoded==='/'?'/index.html':decoded,file=path.resolve(root,'.'+relative);
     if(!file.startsWith(root+path.sep)||relative.startsWith('/server/')||relative.startsWith('/.openai/')||!types[path.extname(file)])response=new Response('Not found',{status:404});
-    else {try{response=new Response(await readFile(file),{headers:{'Content-Type':types[path.extname(file)],'Cache-Control':'no-cache'}});}catch{response=new Response('Not found',{status:404});}}
+    else {try{const ext=path.extname(file),cache=/\.(?:jpe?g|webp|png)$/.test(ext)?'public, max-age=86400':'no-cache';response=new Response(await readFile(file),{headers:{'Content-Type':types[ext],'Cache-Control':cache}});}catch{response=new Response('Not found',{status:404});}}
    }
   }
   res.writeHead(response.status,{...Object.fromEntries(response.headers),'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Frame-Options':'DENY','Content-Security-Policy':csp});res.end(req.method==='HEAD'?undefined:Buffer.from(await response.arrayBuffer()));

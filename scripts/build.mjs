@@ -2,9 +2,11 @@ import {build} from 'esbuild';
 import {readFile,readdir,mkdir,writeFile,cp} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const assets={},types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
-for(const file of await readdir('dist',{withFileTypes:true})){
- if(!file.isFile())continue;const ext=file.name.slice(file.name.lastIndexOf('.'));if(!types[ext])continue;
- assets['/'+file.name]={body:await readFile('dist/'+file.name,'utf8'),type:types[ext]};
+for(const dir of ['','/modules']){
+ for(const file of await readdir('dist'+dir,{withFileTypes:true}).catch(()=>[])){
+  if(!file.isFile())continue;const ext=file.name.slice(file.name.lastIndexOf('.'));if(!types[ext])continue;
+  assets[dir+'/'+file.name]={body:await readFile('dist'+dir+'/'+file.name,'utf8'),type:types[ext]};
+ }
 }
 assert(assets['/index.html']&&assets['/app.mjs']&&assets['/engine.mjs']);
 await mkdir('dist/server',{recursive:true});await mkdir('dist/.openai',{recursive:true});

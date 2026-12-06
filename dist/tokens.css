@@ -20,8 +20,7 @@
   --color-coral: oklch(84% 0.10 40); --color-coral-hover: oklch(89% 0.07 40); --color-coral-ink: oklch(29% 0.065 285);
   --color-accent-hover: oklch(41% 0.20 285); --color-success-bg: oklch(95% 0.035 150); --color-error-bg: oklch(95% 0.025 27);
   --color-notice: oklch(94% 0.04 85); --color-notice-ink: oklch(36% 0.06 75); --color-overlay: oklch(20% 0.03 285 / 0.78);
-  --color-course-en: oklch(93% 0.04 285); --color-course-es: oklch(94% 0.05 65); --color-course-fr: oklch(93% 0.035 220);
-  --color-course-de: oklch(94% 0.045 100); --color-course-it: oklch(93% 0.04 155); --color-course-tr: oklch(93% 0.035 20);
+  --color-field-line: oklch(40% 0.06 285); --color-photo-outline: oklch(28% 0.04 285 / 0.10);
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%232c2942' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --sidebar: 240px; --radius-control: 12px; --radius-small: 8px;
 }
@@ -35,7 +34,6 @@
   --color-field: oklch(25% 0.045 285); --color-field-ink: oklch(95% 0.01 285); --color-field-muted: oklch(82% 0.025 285);
   --color-error: oklch(79% 0.12 27); --color-error-bg: oklch(26% 0.045 27); --color-success: oklch(80% 0.11 150); --color-success-bg: oklch(25% 0.045 150);
   --color-notice: oklch(27% 0.035 85); --color-notice-ink: oklch(90% 0.05 75); --color-overlay: oklch(12% 0.02 285 / 0.84);
-  --color-course-en: oklch(29% 0.06 285); --color-course-es: oklch(29% 0.045 65); --color-course-fr: oklch(29% 0.04 220);
-  --color-course-de: oklch(29% 0.04 100); --color-course-it: oklch(29% 0.04 155); --color-course-tr: oklch(29% 0.04 20);
+  --color-field-line: oklch(38% 0.05 285); --color-photo-outline: oklch(94% 0.012 285 / 0.12);
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23dedbea' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }

@@ -1,5 +1,5 @@
 export const courses=[
- {id:'en',name:'Английский',native:'English',flag:'EN',locale:'en-GB',color:'#f0ad64',description:'Для путешествий, работы и новых знакомств',greeting:'Hello, world!',units:[
+ {id:'en',name:'Английский',native:'English',flag:'EN',locale:'en-GB',photo:'photos/kings-cross-subway-tunnel-pipette-1920.jpg',width:1920,height:1074,pos:'55% 50%',place:'Вокзал Кингс-Кросс, Лондон',photoAlt:'Изогнутый пешеходный переход Кингс-Кросс в мягком фиолетовом свете',description:'Вокзалы, кофейни, рабочие переписки и поездки без переводчика',greeting:'Hello, world!',units:[
   ['Первые слова','Начни разговор с простого','Hello|Привет|хэлоу;Goodbye|До свидания|гудбай;Please|Пожалуйста|плиз;Thank you|Спасибо|сэнк ю;Yes|Да|йес;No|Нет|ноу'],
   ['Знакомство','Расскажи немного о себе','My name is Anna|Меня зовут Анна|май нейм из анна;How are you|Как дела|хау ар ю;I am fine|У меня всё хорошо|ай эм файн;Nice to meet you|Приятно познакомиться|найс ту мит ю;Where are you from|Откуда ты|уэр ар ю фром;I am a student|Я студент|ай эм э стьюдент'],
   ['В городе','Найди свой путь','Where is the station|Где вокзал|уэр из зэ стейшн;Turn left|Поверните налево|тёрн лефт;Turn right|Поверните направо|тёрн райт;Go straight|Идите прямо|гоу стрейт;The museum|Музей|зэ мьюзиэм;The park|Парк|зэ парк'],
@@ -8,7 +8,7 @@ export const courses=[
   ['Путешествия','Почувствуй себя свободнее','I have a reservation|У меня есть бронь|ай хэв э резервейшн;My passport|Мой паспорт|май паспорт;One ticket please|Один билет пожалуйста|уан тикет плиз;Where is the airport|Где аэропорт|уэр из зэ эйрпорт;I need help|Мне нужна помощь|ай нид хэлп;Have a nice trip|Хорошей поездки|хэв э найс трип'],
   ['Покупки и числа','Спроси цену и выбери нужное','How much is this|Сколько это стоит|хау мач из зис;Can I pay by card|Можно оплатить картой|кэн ай пэй бай кард;It is too expensive|Это слишком дорого|ит из ту экспенсив;Two tickets|Два билета|ту тикетс;Is the shop open|Магазин открыт|из зэ шоп оупен;Thank you very much|Большое спасибо|сэнк ю вери мач']
  ]},
- {id:'es',name:'Испанский',native:'Español',flag:'ES',locale:'es-ES',color:'#e78368',description:'От первого hola до разговора в кафе',greeting:'¡Hola, mundo!',units:[
+ {id:'es',name:'Испанский',native:'Español',flag:'ES',locale:'es-ES',photo:'photos/parasols-evening-beach-rincon-de-la-victoria-andalusia-spain-1920.jpg',width:1920,height:1278,pos:'50% 60%',place:'Ринкон-де-ла-Виктория, Андалусия',photoAlt:'Соломенные зонты на вечернем берегу в Андалусии',description:'Утренний кофе, маршруты по городу и живые диалоги в Испании',greeting:'¡Hola, mundo!',units:[
   ['Первые слова','Поймай ритм испанского','Hola|Привет|ола;Adiós|До свидания|адьос;Por favor|Пожалуйста|пор фавор;Gracias|Спасибо|грасьяс;Sí|Да|си;No|Нет|но'],
   ['Знакомство','Познакомься по-испански','Me llamo Ana|Меня зовут Анна|ме йямо ана;Cómo estás|Как дела|комо эстас;Estoy bien|У меня всё хорошо|эстой бьен;Mucho gusto|Приятно познакомиться|мучо густо;Soy estudiante|Я студент|сой эстудьянте;Buenos días|Доброе утро|буэнос диас'],
   ['В кафе','Маленькая пауза на кофе','Un café|Кофе|ун кафе;Agua por favor|Воду пожалуйста|агуа пор фавор;La cuenta|Счёт|ла куэнта;El menú|Меню|эль мену;Tengo hambre|Я голоден|тенго амбре;Está delicioso|Это вкусно|эста делисьосо'],
@@ -17,7 +17,7 @@ export const courses=[
   ['Путешествия','Свободно в дороге и отеле','Tengo una reserva|У меня есть бронь|тенго уна ресерва;Mi pasaporte|Мой паспорт|ми пасапорте;Un billete por favor|Один билет пожалуйста|ун бийете пор фавор;Dónde está el aeropuerto|Где аэропорт|донде эста эль аэропуэрто;Necesito ayuda|Мне нужна помощь|нессесито айюда;Buen viaje|Хорошей поездки|буэн вьяхе'],
   ['Покупки и числа','Узнай цену и сделай покупку','Cuánto cuesta esto|Сколько это стоит|куанто куэста эсто;Puedo pagar con tarjeta|Можно оплатить картой|пуэдо пагар кон тархета;Es muy caro|Это слишком дорого|эс муй каро;Dos entradas|Два билета|дос энтрадас;Está abierto hoy|Сегодня открыто|эста абьерто ой;Muchas gracias|Большое спасибо|мучас грасьяс']
  ]},
- {id:'fr',name:'Французский',native:'Français',flag:'FR',locale:'fr-FR',color:'#a7b9e4',description:'Новые слова с французским настроением',greeting:'Bonjour, le monde !',units:[
+ {id:'fr',name:'Французский',native:'Français',flag:'FR',locale:'fr-FR',photo:'photos/matin-ensoleille-au-marche-de-la-terrasse-1920.jpg',width:1920,height:1442,pos:'50% 50%',place:'Утренний рынок, Франция',photoAlt:'Покупатели у утреннего овощного прилавка под зелёным навесом',description:'Рынки, булочные, вокзалы и вежливая разговорная речь',greeting:'Bonjour, le monde !',units:[
   ['Первые слова','Первый bonjour уже сегодня','Bonjour|Здравствуйте|бонжур;Au revoir|До свидания|о ревуар;Merci|Спасибо|мерси;Oui|Да|уи;Non|Нет|нон;Bonsoir|Добрый вечер|бонсуар'],
   ['Знакомство','Несколько слов о себе',"Je m’appelle Anne|Меня зовут Анна|жё мапель анн;Comment ça va|Как дела|коман са ва;Ça va bien|У меня всё хорошо|са ва бьян;Enchanté|Приятно познакомиться|аншанте;Je suis étudiant|Я студент|жё сюи этюдьян;À demain|До завтра|а дёмэн"],
   ['В кафе','Кофе и маленький разговор',"Un café|Кофе|эн кафе;De l’eau|Вода|дё ло;Le menu|Меню|лё мёню;L’addition|Счёт|ладисьон;J’ai faim|Я голоден|же фэн;C’est délicieux|Это вкусно|сэ делисьё"],
@@ -26,7 +26,7 @@ export const courses=[
   ['Путешествия','Вокзал, отель и аэропорт',"J’ai une réservation|У меня есть бронь|же юн резервасьон;Mon passeport|Мой паспорт|мон паспор;Un billet s’il vous plaît|Один билет пожалуйста|эн бийе силь ву пле;Où est l’aéroport|Где аэропорт|у э ляэропор;J’ai besoin d’aide|Мне нужна помощь|же бёзуан дэд;Bon voyage|Хорошей поездки|бон вуаяж"],
   ['Покупки и числа','Вежливый выбор в магазине',"Combien ça coûte|Сколько это стоит|комбьян са кут;Je peux payer par carte|Можно оплатить картой|жё пё пейе пар карт;C’est trop cher|Это слишком дорого|сэ тро шер;Deux billets|Два билета|дё бийе;C’est ouvert|Это открыто|сэ увер;Merci beaucoup|Большое спасибо|мерси боку"]
  ]},
- {id:'de',name:'Немецкий',native:'Deutsch',flag:'DE',locale:'de-DE',color:'#a9c2a0',description:'Понятный маршрут к уверенной речи',greeting:'Hallo, Welt!',units:[
+ {id:'de',name:'Немецкий',native:'Deutsch',flag:'DE',locale:'de-DE',photo:'photos/munster-lvm-burogebaude-2013-5149-51-1920.jpg',width:1920,height:1280,pos:'50% 50%',place:'Вечерняя улица, Мюнстер',photoAlt:'Стеклянный фасад здания в Мюнстере в синий час со следами фар',description:'Точные фразы для поездов, отелей, покупок и расписания дня',greeting:'Hallo, Welt!',units:[
   ['Первые слова','Шаг навстречу немецкому','Hallo|Привет|халло;Auf Wiedersehen|До свидания|ауф видерзеен;Bitte|Пожалуйста|битте;Danke|Спасибо|данке;Ja|Да|йа;Nein|Нет|найн'],
   ['Знакомство','Начни разговор','Ich heiße Anna|Меня зовут Анна|ихь хайсе анна;Wie geht es dir|Как дела|ви гет эс дир;Mir geht es gut|У меня всё хорошо|мир гет эс гут;Guten Morgen|Доброе утро|гутен морген;Ich bin Student|Я студент|ихь бин штудент;Bis morgen|До завтра|бис морген'],
   ['В кафе','Сделай первый заказ','Ein Kaffee|Кофе|айн кафе;Wasser bitte|Воду пожалуйста|вассер битте;Die Speisekarte|Меню|ди шпайзекарте;Die Rechnung|Счёт|ди рехнунг;Ich habe Hunger|Я голоден|ихь хабе хунгер;Das ist lecker|Это вкусно|дас ист лекер'],
@@ -35,7 +35,7 @@ export const courses=[
   ['Путешествия','Дорога без лишних забот','Ich habe eine Reservierung|У меня есть бронь|ихь хабе айне резервирунг;Mein Reisepass|Мой паспорт|майн райзепас;Eine Fahrkarte bitte|Один билет пожалуйста|айне фаркарте битте;Wo ist der Flughafen|Где аэропорт|во ист дер флугхафен;Ich brauche Hilfe|Мне нужна помощь|ихь браухе хильфе;Gute Reise|Хорошей поездки|гуте райзе'],
   ['Покупки и числа','В магазине и у кассы','Was kostet das|Сколько это стоит|вас костет дас;Kann ich mit Karte zahlen|Можно оплатить картой|кан ихь мит карте цален;Das ist zu teuer|Это слишком дорого|дас ист цу тойер;Zwei Tickets|Два билета|цвай тикетс;Ist heute geöffnet|Сегодня открыто|ист хойте геёфнет;Vielen Dank|Большое спасибо|филен данк']
  ]},
- {id:'it',name:'Итальянский',native:'Italiano',flag:'IT',locale:'it-IT',color:'#93beb2',description:'Язык, который хочется произносить',greeting:'Ciao, mondo!',units:[
+ {id:'it',name:'Итальянский',native:'Italiano',flag:'IT',locale:'it-IT',photo:'photos/fireworks-over-ponte-vecchio-1920.jpg',width:1920,height:1270,pos:'50% 50%',place:'Мост Понте-Веккьо, Флоренция',photoAlt:'Огни над мостом Понте-Веккьо и отражение в реке Арно',description:'Заказ эспрессо у стойки, билеты на поезд и прогулки по площадям',greeting:'Ciao, mondo!',units:[
   ['Первые слова','Твой первый ciao','Ciao|Привет|чао;Arrivederci|До свидания|арриведерчи;Per favore|Пожалуйста|пер фаворе;Grazie|Спасибо|грацие;Sì|Да|си;No|Нет|но'],
   ['Знакомство','Расскажи свою историю','Mi chiamo Anna|Меня зовут Анна|ми кьямо анна;Come stai|Как дела|коме стай;Sto bene|У меня всё хорошо|сто бене;Piacere|Приятно познакомиться|пьячере;Sono studente|Я студент|соно студенте;Buongiorno|Доброе утро|буонджорно'],
   ['В кафе','Время для espresso','Un caffè|Кофе|ун каффе;Acqua per favore|Воду пожалуйста|аккуа пер фаворе;Il menù|Меню|иль мену;Il conto|Счёт|иль конто;Ho fame|Я голоден|о фаме;È delizioso|Это вкусно|э делицьозо'],
@@ -44,7 +44,7 @@ export const courses=[
   ['Путешествия','Поезд, билет и отель','Ho una prenotazione|У меня есть бронь|о уна пренотацьоне;Il mio passaporto|Мой паспорт|иль мио пассапорто;Un biglietto per favore|Один билет пожалуйста|ун бильетто пер фаворе;Dov’è l’aeroporto|Где аэропорт|довэ лаэропорто;Ho bisogno di aiuto|Мне нужна помощь|о бизоньо ди айюто;Buon viaggio|Хорошей поездки|буон вьяджо'],
   ['Покупки и числа','Покупки на каждый день','Quanto costa questo|Сколько это стоит|куанто коста куэсто;Posso pagare con carta|Можно оплатить картой|поссо пагаре кон карта;È troppo caro|Это слишком дорого|э троппо каро;Due biglietti|Два билета|дуэ бильетти;È aperto oggi|Сегодня открыто|э аперто оджи;Grazie mille|Большое спасибо|грацие милле']
  ]},
- {id:'tr',name:'Турецкий',native:'Türkçe',flag:'TR',locale:'tr-TR',color:'#d5a8c2',description:'Полезные фразы для живого общения',greeting:'Merhaba, dünya!',units:[
+ {id:'tr',name:'Турецкий',native:'Türkçe',flag:'TR',locale:'tr-TR',photo:'photos/fishinginsar-yer3-1920.jpg',width:1920,height:1289,pos:'45% 50%',place:'Пролив Босфор, Сарыер, Стамбул',photoAlt:'Рыбацкая лодка на воде Босфора в районе Сарыер',description:'Кофейни, паромы через Босфор, базары и гостеприимные фразы',greeting:'Merhaba, dünya!',units:[
   ['Первые слова','Простое начало','Merhaba|Привет|мерхаба;Güle güle|До свидания|гюле гюле;Lütfen|Пожалуйста|лютфен;Teşekkürler|Спасибо|тешеккюрлер;Evet|Да|эвет;Hayır|Нет|хайыр'],
   ['Знакомство','Найди общий язык','Benim adım Anna|Меня зовут Анна|беним адым анна;Nasılsın|Как дела|насылсын;İyiyim|У меня всё хорошо|ийийим;Memnun oldum|Приятно познакомиться|мемнун олдум;Öğrenciyim|Я студент|ёйренджийим;Günaydın|Доброе утро|гюнайдын'],
   ['В кафе','Закажи чай или кофе','Bir kahve|Кофе|бир кахве;Su lütfen|Воду пожалуйста|су лютфен;Menü|Меню|меню;Hesap lütfen|Счёт пожалуйста|хесап лютфен;Açım|Я голоден|ачым;Çok lezzetli|Это вкусно|чок леззетли'],
@@ -56,68 +56,7 @@ export const courses=[
 ];
 export const lessons=courses.flatMap(c=>c.units.map((u,i)=>({id:`${c.id}-${i}`,lang:c.id,index:i,title:u[0],subtitle:u[1],words:u[2].split(';').map((s,j)=>{const [word,translation,hint='']=s.split('|');return {id:`${c.id}-${i}-${j}`,lang:c.id,word,translation,hint,topic:u[0]};})})));
 export const words=lessons.flatMap(l=>l.words);
-export const dialogues=[
- {id:'en-cafe',lang:'en',title:'Утро в кафе',context:'Заказ кофе и воды у бариста',turns:[
-  {line:'Hello! Welcome. What would you like?',translation:'Здравствуйте! Добро пожаловать. Что желаете?',prompt:'Попроси меню вежливо',reply:'The menu please',distractors:['The bill please','Goodbye','Where is the airport'],wordId:'en-3-2'},
-  {line:'Here you go. Are you ready to order?',translation:'Вот, пожалуйста. Готовы сделать заказ?',prompt:'Закажи чашку кофе',reply:'A cup of coffee',distractors:['Turn left','My passport','Today is Monday'],wordId:'en-3-0'},
-  {line:'Sure! Anything else with your coffee?',translation:'Конечно! Что-нибудь ещё к кофе?',prompt:'Попроси воду',reply:'Water please',distractors:['I am a student','No','See you tomorrow'],wordId:'en-3-1'}
- ]},
- {id:'en-travel',lang:'en',title:'На вокзале',context:'Покупка билета и оплата картой',turns:[
-  {line:'Good morning! How can I help you?',translation:'Доброе утро! Чем могу помочь?',prompt:'Попроси один билет',reply:'One ticket please',distractors:['I like reading','Good night','The park'],wordId:'en-5-2'},
-  {line:'That is twelve pounds.',translation:'С вас двенадцать фунтов.',prompt:'Спроси про оплату картой',reply:'Can I pay by card',distractors:['Where is the airport','I am hungry','Turn right'],wordId:'en-6-1'},
-  {line:'Of course! Here is your ticket.',translation:'Конечно! Вот ваш билет.',prompt:'Поблагодари от души',reply:'Thank you very much',distractors:['It is too expensive','No','My name is Anna'],wordId:'en-6-5'}
- ]},
- {id:'es-cafe',lang:'es',title:'Кофе в Мадриде',context:'Заказ напитков и счёта в кафе',turns:[
-  {line:'¡Buenos días! ¿Qué deseas tomar?',translation:'Доброе утро! Что будешь пить?',prompt:'Попроси кофе',reply:'Un café',distractors:['La estación','Adiós','A la izquierda'],wordId:'es-2-0'},
-  {line:'Muy bien. ¿Algo más?',translation:'Отлично. Что-нибудь ещё?',prompt:'Попроси воду вежливо',reply:'Agua por favor',distractors:['Soy estudiante','El museo','Todo recto'],wordId:'es-2-1'},
-  {line:'Aquí tienes. ¡Que aproveche!',translation:'Вот, пожалуйста. Приятного аппетита!',prompt:'Похвали напиток',reply:'Está delicioso',distractors:['Cómo estás','No','El parque'],wordId:'es-2-5'}
- ]},
- {id:'es-travel',lang:'es',title:'Билет до Барселоны',context:'Покупка билета и оплата на вокзале',turns:[
-  {line:'Hola, ¿en qué puedo ayudarte?',translation:'Здравствуйте, чем могу помочь?',prompt:'Попроси один билет',reply:'Un billete por favor',distractors:['Buenas noches','Tengo hambre','El museo'],wordId:'es-5-2'},
-  {line:'Son quince euros.',translation:'Пятнадцать евро.',prompt:'Уточни про оплату картой',reply:'Puedo pagar con tarjeta',distractors:['Es muy caro','Me gusta leer','A la derecha'],wordId:'es-6-1'},
-  {line:'Sí, claro. ¡Buen viaje!',translation:'Да, конечно. Хорошей поездки!',prompt:'Поблагодари',reply:'Muchas gracias',distractors:['No','Dónde está el aeropuerto','Adiós'],wordId:'es-6-5'}
- ]},
- {id:'fr-cafe',lang:'fr',title:'Пауза в Париже',context:'Утренний заказ в бистро',turns:[
-  {line:'Bonjour ! Vous désirez ?',translation:'Здравствуйте! Что желаете?',prompt:'Закажи кофе',reply:'Un café',distractors:['La gare','Au revoir','À gauche'],wordId:'fr-2-0'},
-  {line:'Tout de suite. Et avec ça ?',translation:'Сейчас будет. Что-нибудь ещё?',prompt:'Попроси воды',reply:'De l’eau',distractors:['Je suis étudiant','Bonsoir','Le musée'],wordId:'fr-2-1'},
-  {line:'Voilà votre commande !',translation:'Вот ваш заказ!',prompt:'Скажи, что это вкусно',reply:'C’est délicieux',distractors:['À demain','Non','Tout droit'],wordId:'fr-2-5'}
- ]},
- {id:'fr-travel',lang:'fr',title:'В кассе вокзала',context:'Покупка билета во Франции',turns:[
-  {line:'Bonjour, je peux vous aider ?',translation:'Здравствуйте, могу вам помочь?',prompt:'Попроси один билет',reply:'Un billet s’il vous plaît',distractors:['Bonne nuit','J’ai faim','Le parc'],wordId:'fr-5-2'},
-  {line:'Cela fait dix-huit euros.',translation:'Это стоит восемнадцать евро.',prompt:'Спроси, можно ли оплатить картой',reply:'Je peux payer par carte',distractors:['C’est trop cher','J’aime lire','À droite'],wordId:'fr-6-1'},
-  {line:'Oui, bien sûr. Bon voyage !',translation:'Да, конечно. Хорошей поездки!',prompt:'Поблагодари',reply:'Merci beaucoup',distractors:['Non','Où est l’aéroport','Bonsoir'],wordId:'fr-6-5'}
- ]},
- {id:'de-cafe',lang:'de',title:'Заказ в Берлине',context:'Разговор с официантом в кафе',turns:[
-  {line:'Guten Morgen! Was möchten Sie?',translation:'Доброе утро! Что желаете?',prompt:'Закажи кофе',reply:'Ein Kaffee',distractors:['Der Bahnhof','Auf Wiedersehen','Nach links'],wordId:'de-2-0'},
-  {line:'Gerne. Noch etwas dazu?',translation:'С удовольствием. Что-нибудь ещё?',prompt:'Попроси воду вежливо',reply:'Wasser bitte',distractors:['Ich bin Student','Der Park','Nein'],wordId:'de-2-1'},
-  {line:'Hier bitte. Schmeckt es Ihnen?',translation:'Вот, пожалуйста. Вам нравится?',prompt:'Ответь, что это вкусно',reply:'Das ist lecker',distractors:['Bis morgen','Die Rechnung','Geradeaus'],wordId:'de-2-5'}
- ]},
- {id:'de-travel',lang:'de',title:'На вокзале в Мюнхене',context:'Покупка билета и оплата',turns:[
-  {line:'Guten Tag! Bitte schön?',translation:'Добрый день! Слушаю вас.',prompt:'Попроси один билет',reply:'Eine Fahrkarte bitte',distractors:['Gute Nacht','Ich habe Hunger','Das Museum'],wordId:'de-5-2'},
-  {line:'Das macht vierzehn Euro.',translation:'С вас четырнадцать евро.',prompt:'Спроси про оплату картой',reply:'Kann ich mit Karte zahlen',distractors:['Das ist zu teuer','Ich lese gern','Nach rechts'],wordId:'de-6-1'},
-  {line:'Natürlich! Gute Reise.',translation:'Конечно! Хорошей поездки.',prompt:'Поблагодари',reply:'Vielen Dank',distractors:['Nein','Wo ist der Flughafen','Auf Wiedersehen'],wordId:'de-6-5'}
- ]},
- {id:'it-cafe',lang:'it',title:'Эспрессо в Риме',context:'Короткий диалог у стойки бара',turns:[
-  {line:'Buongiorno! Cosa prende?',translation:'Доброе утро! Что будете брать?',prompt:'Закажи кофе',reply:'Un caffè',distractors:['La stazione','Arrivederci','A sinistra'],wordId:'it-2-0'},
-  {line:'Subito! Desidera altro?',translation:'Сейчас! Желаете что-нибудь ещё?',prompt:'Попроси воду вежливо',reply:'Acqua per favore',distractors:['Sono studente','Il museo','No'],wordId:'it-2-1'},
-  {line:'Ecco a Lei!',translation:'Вот, пожалуйста!',prompt:'Поблагодари бариста',reply:'Grazie',distractors:['Ho fame','Sempre dritto','Il parco'],wordId:'it-2-3'}
- ]},
- {id:'it-travel',lang:'it',title:'Поезд во Флоренцию',context:'Покупка билета и оплата картой',turns:[
-  {line:'Buongiorno, desidera?',translation:'Доброе утро, что желаете?',prompt:'Попроси один билет',reply:'Un biglietto per favore',distractors:['Buonanotte','Ho fame','Il parco'],wordId:'it-5-2'},
-  {line:'Sono sedici euro.',translation:'Шестнадцать евро.',prompt:'Спроси про оплату картой',reply:'Posso pagare con carta',distractors:['È troppo caro','Mi piace leggere','A destra'],wordId:'it-6-1'},
-  {line:'Certo! Buon viaggio.',translation:'Конечно! Хорошей поездки.',prompt:'Поблагодари от души',reply:'Grazie mille',distractors:['No','Dov’è l’aeroporto','Arrivederci'],wordId:'it-6-5'}
- ]},
- {id:'tr-cafe',lang:'tr',title:'Кофе в Стамбуле',context:'Вежливый заказ в кофейне',turns:[
-  {line:'Merhaba! Hoş geldiniz, ne alırsınız?',translation:'Здравствуйте! Добро пожаловать, что будете?',prompt:'Закажи кофе',reply:'Bir kahve',distractors:['İstasyon','Güle güle','Sola'],wordId:'tr-2-0'},
-  {line:'Tabii. Yanında bir şey ister misiniz?',translation:'Конечно. Хотите что-нибудь к нему?',prompt:'Попроси воду вежливо',reply:'Su lütfen',distractors:['Öğrenciyim','Müze','Hayır'],wordId:'tr-2-1'},
-  {line:'Buyurun, afiyet olsun!',translation:'Пожалуйста, приятного аппетита!',prompt:'Поблагодари',reply:'Teşekkürler',distractors:['Açım','Düz git','Park'],wordId:'tr-0-3'}
- ]},
- {id:'tr-travel',lang:'tr',title:'Поездка по Турции',context:'Покупка билета и оплата картой',turns:[
-  {line:'Günaydın! Nasıl yardımcı olabilirim?',translation:'Доброе утро! Чем могу помочь?',prompt:'Попроси один билет',reply:'Bir bilet lütfen',distractors:['İyi geceler','Açım','Park'],wordId:'tr-5-2'},
-  {line:'Yüz lira lütfen.',translation:'Сто лир, пожалуйста.',prompt:'Спроси про оплату картой',reply:'Kartla ödeyebilir miyim',distractors:['Çok pahalı','Okumayı seviyorum','Sağa'],wordId:'tr-6-1'},
-  {line:'Evet, buyurun biletiniz.',translation:'Да, вот ваш билет.',prompt:'Поблагодари вежливо',reply:'Çok teşekkür ederim',distractors:['Hayır','Havalimanı nerede','Güle güle'],wordId:'tr-6-5'}
- ]}
-];
+export {dialogues,stories} from './modules/stories.mjs';
 export function createRng(seed=1){
  let s=(Number(seed)>>>0)||1;
  return ()=>(s=(s*1664525+1013904223)>>>0)/4294967296;

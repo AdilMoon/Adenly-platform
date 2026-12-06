@@ -9,7 +9,7 @@ export const initialGame=()=>({days:{},achievements:{}});
 const isRecord=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const validDay=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
 const count=n=>Number.isInteger(n)&&n>=0&&n<=1e6;
-const achievementIds=['first','words','perfect','stars','rhythm','week','lessons','course','explorer','polyglot','dialogues','listener','speaker','blitz','answers'];
+const achievementIds=['first','words','perfect','stars','rhythm','week','lessons','course','explorer','polyglot','dialogues','listener','speaker','blitz','reader','answers'];
 export function validateGame(raw,customWords=[]){
  if(raw===undefined)return initialGame();
  if(!isRecord(raw)||!isRecord(raw.days)||!isRecord(raw.achievements)||Object.keys(raw.days).length>4000)throw Error('Неверный формат игровых достижений.');
@@ -64,7 +64,7 @@ export function achievementsFor(state){
  const full=[...finished].filter(lang=>lessons.filter(l=>l.lang===lang).every(l=>state.completed[l.id])).length;
  const perfect=Object.values(state.completed).some(x=>x.score===1)||state.sessions.some(x=>x.total>=6&&x.correct===x.total);
  const totalStars=Object.values(state.completed).reduce((n,x)=>n+starsOf(x?.score),0);
- const sessions=state.sessions||[],dialogueCount=sessions.filter(x=>x.mode==='dialogue').length,listenCount=sessions.filter(x=>x.mode==='listening').length,speakCount=sessions.filter(x=>x.mode==='speaking').length;
+ const sessions=state.sessions||[],dialogueCount=sessions.filter(x=>x.mode==='dialogue').length,listenCount=sessions.filter(x=>x.mode==='listening').length,speakCount=sessions.filter(x=>x.mode==='speaking').length,storyCount=sessions.filter(x=>x.mode==='story').length;
  const bestBlitz=Math.max(state.game?.bestBlitz||0,...sessions.filter(x=>x.mode==='blitz').map(x=>x.correct));
  return [
   ['first','Первый разговор','Заверши первый урок',completed.length,1,'уроков','learn','book'],
@@ -81,11 +81,12 @@ export function achievementsFor(state){
   ['listener','Чуткий слух','Пройди 3 тренировки аудирования',listenCount,3,'тренировок','listening','headphones'],
   ['speaker','Свободный голос','Заверши 3 практики в Спикинг-студии',speakCount,3,'практик','speaking','mic'],
   ['blitz','Молниеносный ответ','Дай 10 верных ответов за минуту в Блице',bestBlitz,10,'ответов','blitz','bolt'],
+  ['reader','Чтение в контексте','Прочитай 3 истории с проверкой смысла',storyCount,3,'историй','story','book'],
   ['answers','Сотня ответов','Дай 100 верных ответов',correct,100,'верных ответов','daily','star']
  ].map(([id,title,description,value,target,unit,action,icon])=>({id,title,description,value:Math.min(target,value),target,unit,action,icon,unlocked:!!state.game?.achievements[id]||value>=target,date:state.game?.achievements[id]||null}));
 }
 export function applyGameSession(state,{mode,total=0,correct=0,reviewIds=[],maxCombo=0},key){
- if(!validDay(key)||!['lesson','daily','recovery','typing','listening','placement','flash','pairs','dialogue','speaking','blitz'].includes(mode)||!count(total)||!count(correct)||correct>total||!count(maxCombo))throw Error('Неверный результат занятия.');
+ if(!validDay(key)||!['lesson','daily','recovery','typing','listening','placement','flash','pairs','dialogue','speaking','blitz','story'].includes(mode)||!count(total)||!count(correct)||correct>total||!count(maxCombo))throw Error('Неверный результат занятия.');
  const s=structuredClone(state);s.game=validateGame(s.game,s.customWords);const d=s.game.days[key]||emptyDay();s.game.days[key]=d;
  const known=new Set([...words,...s.customWords].map(w=>w.id));if(!Array.isArray(reviewIds)||reviewIds.some(id=>!known.has(id)))throw Error('Неизвестная карточка.');
  const oldWords=d.words.length;d.words=[...new Set([...d.words,...reviewIds])];

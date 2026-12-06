@@ -3,7 +3,7 @@ import {handleApi} from '../worker/api.mjs';import {localDatabase} from './local
 const root=path.resolve('dist'),port=Number(process.env.PORT||4173),testUser=process.env.ADENLY_TEST_USER;
 if(testUser&&!process.env.ADENLY_TEST_DB)throw Error('Set ADENLY_TEST_DB to an explicit local test database path.');
 const DB=testUser?localDatabase(process.env.ADENLY_TEST_DB):null;
-const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml'};
+const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.png':'image/png'};
 http.createServer(async(req,res)=>{try{
  const url=new URL(req.url,`http://127.0.0.1:${port}`);
  if(url.pathname.startsWith('/api/')){
