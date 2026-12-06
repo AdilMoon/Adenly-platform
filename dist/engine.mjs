@@ -18,7 +18,7 @@ export function validateState(s){
  const preferences=s.preferences??{theme:'light',speechRate:.85},mistakes=s.mistakes??{},sessions=s.sessions??[];
  if(!preferences||!['light','dark'].includes(preferences.theme)||![.65,.85,1].includes(preferences.speechRate))throw Error('Неверные настройки интерфейса.');
  if(!mistakes||typeof mistakes!=='object'||Array.isArray(mistakes)||Object.keys(mistakes).length>10000||Object.entries(mistakes).some(([id,m])=>!validWordId(id)||!m||!Number.isInteger(m.wrong)||m.wrong<0||!Number.isInteger(m.correct)||m.correct<0||typeof m.active!=='boolean'))throw Error('Неверный формат истории ответов.');
- if(!Array.isArray(sessions)||sessions.length>100||sessions.some(x=>!x||!Number.isFinite(Date.parse(x.at))||!['en','es','fr','de','it','tr'].includes(x.language)||!['lesson','listening','placement','recovery','daily','typing','pairs','dialogue'].includes(x.mode)||!Number.isInteger(x.total)||x.total<1||x.total>100||!Number.isInteger(x.correct)||x.correct<0||x.correct>x.total||!Number.isFinite(x.seconds)||x.seconds<0))throw Error('Неверный формат занятий.');
+ if(!Array.isArray(sessions)||sessions.length>100||sessions.some(x=>!x||!Number.isFinite(Date.parse(x.at))||!['en','es','fr','de','it','tr'].includes(x.language)||!['lesson','listening','placement','recovery','daily','typing','pairs','dialogue','speaking'].includes(x.mode)||!Number.isInteger(x.total)||x.total<1||x.total>100||!Number.isInteger(x.correct)||x.correct<0||x.correct>x.total||!Number.isFinite(x.seconds)||x.seconds<0))throw Error('Неверный формат занятий.');
  return {...s,preferences,mistakes,sessions,game:validateGame(s.game,s.customWords)};
 }
 const validWordId=id=>/^(?:(?:en|es|fr|de|it|tr)-\d+-\d+|custom-[a-zA-Z0-9-]{1,80})$/.test(id);
@@ -61,6 +61,7 @@ export function practiceQuestions(selected,pool,mode,{seed=1,audio=true}={}){
  const rand=createRng(seed);
  return selected.map((w,i)=>{
   const others=shuffle([...new Map(pool.filter(x=>!grade(x.translation,[w.translation])).map(x=>[normalize(x.translation),x.translation])).values()],rand).slice(0,3);
+  if(mode==='listening'){const kind=others.length<3||i%3===2?'dictation':'listen';return {word:w,kind,options:shuffle([w.translation,...others],rand),accepted:[kind==='dictation'?w.word:w.translation]};}
   const canBuild=mode!=='typing'&&mode!=='placement'&&w.word.trim().includes(' ')&&i%4===1&&pool.length>=4;
   if(canBuild){
    const otherPhrases=shuffle(pool.filter(x=>x.id!==w.id&&x.word!==w.word),rand).slice(0,3).map(x=>x.word);
@@ -80,6 +81,19 @@ export function buildPairsRound(state,list,seed=Date.now()){
   if(pairs.length===6)break;
  }
  return {pairs,left:shuffle(pairs.map(w=>({id:w.id,text:w.word})),rand),right:shuffle(pairs.map(w=>({id:w.id,text:w.translation})),rand)};
+}
+const levenshtein=(a,b)=>{let prev=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur;}return prev[b.length];};
+const speechTokens=(s,locale)=>normalize(s,locale).replace(/[.,!?;:¿¡«»"()]/g,' ').split(/\s+/).filter(Boolean);
+// Word-level LCS with small spelling tolerance: recognisers often drop accents or one letter.
+export function speechScore(heard,target,locale='en'){
+ const h=speechTokens(heard,locale),t=speechTokens(target,locale),shown=String(target).trim().split(/\s+/);
+ const same=(a,b)=>a===b||Math.max(a.length,b.length)>3&&levenshtein(a,b)/Math.max(a.length,b.length)<=.25;
+ const dp=Array.from({length:t.length+1},()=>Array(h.length+1).fill(0));
+ for(let i=t.length-1;i>=0;i--)for(let j=h.length-1;j>=0;j--)dp[i][j]=same(t[i],h[j])?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+ const ok=Array(t.length).fill(false);let i=0,j=0;
+ while(i<t.length&&j<h.length){if(same(t[i],h[j])){ok[i]=true;i++;j++;}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++;}
+ const score=t.length?dp[0][0]/t.length:0,display=shown.length===t.length?shown:t;
+ return {score:Math.round(score*100)/100,passed:score>=.8,words:display.map((text,k)=>({text,ok:ok[k]}))};
 }
 export function schedule(previous,rating,now=Date.now()){
  const interval=rating==='again'?0:rating==='hard'?1:Math.min(90,Math.max(1,Math.round((previous?.interval||0)*2.5)||1));

@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {initialState,grade,schedule,streak,dayKey,finishLesson,validateState} from '../dist/engine.mjs';import {courses,lessons,words,dialogues,questionsFor} from '../dist/content.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {initialState,grade,speechScore,schedule,streak,dayKey,finishLesson,validateState} from '../dist/engine.mjs';import {courses,lessons,words,dialogues,questionsFor} from '../dist/content.mjs';
 import {recordAnswers,enrollWords,studyPool,buildPairsRound,recordSession,practiceWords,practiceQuestions} from '../dist/engine.mjs';
 import {applyGameSession} from '../dist/gamification.mjs';
 test('Диктант различает турецкие I/İ и принимает типографский апостроф',()=>{assert.ok(grade('iyiyim',['İyiyim'],'tr-TR'));assert.ok(grade('ışık',['IŞIK'],'tr-TR'));assert.ok(grade("J'ai faim",['J’ai faim'],'fr-FR'));assert.ok(!grade('ou',['où'],'fr-FR'));});
@@ -51,4 +51,18 @@ test('Пары слов и диалоги работают для всех ше�
  assert.equal(s.sessions.length,2);
  assert.equal(applyGameSession(s,{mode:'pairs',total:6,correct:6},'2026-12-05').earned,18);
  assert.equal(applyGameSession(s,{mode:'dialogue',total:3,correct:3},'2026-12-05').earned,9);
+});
+test('Аудирование 2.0 чередует распознавание и диктант, а Спикинг оценивает фразу по словам',()=>{
+ const enPool=words.filter(w=>w.lang==='en'),qs=practiceQuestions(enPool.slice(0,6),enPool,'listening',{seed:7});
+ assert.ok(qs.some(q=>q.kind==='listen'));
+ assert.ok(qs.some(q=>q.kind==='dictation'));
+ const exact=speechScore('where is the station','Where is the station?','en-GB');
+ assert.equal(exact.passed,true);
+ assert.equal(exact.score,1);
+ assert.ok(exact.words.every(w=>w.ok));
+ const partial=speechScore('where is park','Where is the station','en-GB');
+ assert.equal(partial.passed,false);
+ assert.deepEqual(partial.words.map(w=>w.ok),[true,true,false,false]);
+ let s=recordSession(initialState(),{mode:'speaking',total:5,correct:4,seconds:45});
+ assert.equal(applyGameSession(s,{mode:'speaking',total:5,correct:4},'2026-12-06').earned,12);
 });

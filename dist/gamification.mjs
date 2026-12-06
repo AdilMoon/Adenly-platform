@@ -77,7 +77,7 @@ export function achievementsFor(state){
  ].map(([id,title,description,value,target,unit,action])=>({id,title,description,value:Math.min(target,value),target,unit,action,unlocked:!!state.game?.achievements[id]||value>=target,date:state.game?.achievements[id]||null}));
 }
 export function applyGameSession(state,{mode,total=0,correct=0,reviewIds=[]},key){
- if(!validDay(key)||!['lesson','daily','recovery','typing','listening','placement','flash','pairs','dialogue'].includes(mode)||!count(total)||!count(correct)||correct>total)throw Error('Неверный результат занятия.');
+ if(!validDay(key)||!['lesson','daily','recovery','typing','listening','placement','flash','pairs','dialogue','speaking'].includes(mode)||!count(total)||!count(correct)||correct>total)throw Error('Неверный результат занятия.');
  const s=structuredClone(state);s.game=validateGame(s.game,s.customWords);const d=s.game.days[key]||emptyDay();s.game.days[key]=d;
  const known=new Set([...words,...s.customWords].map(w=>w.id));if(!Array.isArray(reviewIds)||reviewIds.some(id=>!known.has(id)))throw Error('Неизвестная карточка.');
  const oldWords=d.words.length;d.words=[...new Set([...d.words,...reviewIds])];
