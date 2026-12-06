@@ -18,7 +18,7 @@ export function validateState(s){
  const preferences=s.preferences??{theme:'light',speechRate:.85},mistakes=s.mistakes??{},sessions=s.sessions??[];
  if(!preferences||!['light','dark'].includes(preferences.theme)||![.65,.85,1].includes(preferences.speechRate))throw Error('Неверные настройки интерфейса.');
  if(!mistakes||typeof mistakes!=='object'||Array.isArray(mistakes)||Object.keys(mistakes).length>10000||Object.entries(mistakes).some(([id,m])=>!validWordId(id)||!m||!Number.isInteger(m.wrong)||m.wrong<0||!Number.isInteger(m.correct)||m.correct<0||typeof m.active!=='boolean'))throw Error('Неверный формат истории ответов.');
- if(!Array.isArray(sessions)||sessions.length>100||sessions.some(x=>!x||!Number.isFinite(Date.parse(x.at))||!['en','es','fr','de','it','tr'].includes(x.language)||!['lesson','listening','placement','recovery','daily','typing','pairs','dialogue','speaking'].includes(x.mode)||!Number.isInteger(x.total)||x.total<1||x.total>100||!Number.isInteger(x.correct)||x.correct<0||x.correct>x.total||!Number.isFinite(x.seconds)||x.seconds<0))throw Error('Неверный формат занятий.');
+ if(!Array.isArray(sessions)||sessions.length>100||sessions.some(x=>!x||!Number.isFinite(Date.parse(x.at))||!['en','es','fr','de','it','tr'].includes(x.language)||!['lesson','listening','placement','recovery','daily','typing','pairs','dialogue','speaking','blitz'].includes(x.mode)||!Number.isInteger(x.total)||x.total<1||x.total>100||!Number.isInteger(x.correct)||x.correct<0||x.correct>x.total||!Number.isFinite(x.seconds)||x.seconds<0))throw Error('Неверный формат занятий.');
  return {...s,preferences,mistakes,sessions,game:validateGame(s.game,s.customWords)};
 }
 const validWordId=id=>/^(?:(?:en|es|fr|de|it|tr)-\d+-\d+|custom-[a-zA-Z0-9-]{1,80})$/.test(id);
@@ -105,6 +105,7 @@ export function streak(activity,now=new Date(),frozenDays=[]){
  if(!isActiveDay(activity[dayKey(d)])&&!frozen.has(dayKey(d)))d.setDate(d.getDate()-1);
  while(isActiveDay(activity[dayKey(d)])||frozen.has(dayKey(d))){if(isActiveDay(activity[dayKey(d)]))count++;d.setDate(d.getDate()-1);}return count;
 }
+export const masteryStars=score=>!Number.isFinite(score)?0:score>=.999?3:score>=.8?2:1;
 export function finishLesson(state,id,correct,total,seconds,now=new Date()){
  const s=structuredClone(state),first=!s.completed[id],earned=first?Math.round(60+40*correct/total):Math.round(15*correct/total);
  s.completed[id]={score:Math.max(s.completed[id]?.score||0,correct/total),at:now.toISOString()};s.xp+=earned;

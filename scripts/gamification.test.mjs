@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {initialState,validateState,finishLesson,streak} from '../dist/engine.mjs';
+import {initialState,validateState,finishLesson,streak,masteryStars} from '../dist/engine.mjs';
 import {applyGameSession,applyStreakFreeze,dailyMissions,levelProgress,longestStreak,weekProgress,achievementsFor} from '../dist/gamification.mjs';
 import {cloudState} from '../dist/progress-data.mjs';
 const day='2026-12-04',practice={mode:'daily',total:8,correct:6};
@@ -27,4 +27,19 @@ test('Выполнение всех трёх заданий дня даёт за
  protectedState.activity['2026-12-05']={minutes:5,xp:30,lessons:1};
  assert.equal(streak(protectedState.activity,new Date(2026,11,5),protectedState.game.frozenDays),2);
  assert.equal(longestStreak(protectedState.activity,protectedState.game.frozenDays),2);
+});
+test('Блиц 60 секунд сохраняет личный рекорд, комбо даёт бонус XP, а уроки оцениваются в 1–3 звезды',()=>{
+ assert.equal(masteryStars(undefined),0);
+ assert.equal(masteryStars(.5),1);
+ assert.equal(masteryStars(.85),2);
+ assert.equal(masteryStars(1),3);
+ const r1=applyGameSession(initialState(),{mode:'blitz',total:12,correct:10,maxCombo:6},'2026-12-06');
+ assert.equal(r1.newBestBlitz,true);
+ assert.equal(r1.comboBonus,10);
+ assert.equal(r1.state.game.bestBlitz,10);
+ assert.equal(r1.state.game.achievements.blitz,'2026-12-06');
+ assert.equal(achievementsFor(r1.state).length,15);
+ const r2=applyGameSession(r1.state,{mode:'blitz',total:8,correct:7,maxCombo:3},'2026-12-06');
+ assert.equal(r2.newBestBlitz,false);
+ assert.equal(r2.state.game.bestBlitz,10);
 });

@@ -34,6 +34,19 @@ npm run backup -- /data/backups
 
 Затем скачать полученный файл через инструменты Railway volume в защищённое место. Он содержит данные пользователей и хеши входа; его не публикуют в GitHub, не отправляют в чат и не помещают в каталог dist/. Автоматический внешний backup пока не настроен.
 
+## Вариант с PostgreSQL (Railway Postgres / внешний PostgreSQL / Docker Compose)
+
+Платформа поддерживает хранение аккаунтов, сессий и облачного прогресса в **PostgreSQL**:
+
+1. Задайте переменную окружения `DATABASE_URL=postgresql://user:password@host:5432/dbname` (при необходимости `DATABASE_SSL=require|disable`).
+2. При старте `server/start.mjs` автоматически выполняет миграцию `drizzle/postgres/0000_init.sql` в транзакции и проверяет готовность таблиц через `/healthz`. При наличии `DATABASE_URL` на Railway подключение файлового volume для SQLite не требуется, а несколько экземпляров приложения могут работать с одной базой PostgreSQL.
+3. Для локального запуска полного стека в контейнерах подготовлен `docker-compose.yml` (`docker compose up -d --build`).
+4. Для переноса уже накопленных пользователей и прогресса из SQLite в PostgreSQL выполните:
+
+```sh
+DATABASE_URL=postgresql://user:password@host:5432/dbname npm run db:migrate-pg -- /path/to/adenly.sqlite
+```
+
 ## Приёмка размещения
 
 - /healthz возвращает 200, а без cookie /api/account возвращает 401.
