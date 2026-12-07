@@ -17,7 +17,7 @@ export function createAdenlyServer({DB,origin}){
   const clientIp=forwarded||req.socket.remoteAddress||'unknown';
   if(url.pathname.startsWith('/api/auth/'))response=await auth.handle(request,clientIp);
   else if(url.pathname.startsWith('/api/assistant'))response=await assistant.handle(request,clientIp);
-  else if(url.pathname.startsWith('/api/account/snapshots')||url.pathname==='/api/insights'||url.pathname==='/api/vocabulary/export'||url.pathname==='/api/schedule.ics'||url.pathname==='/api/decks'||url.pathname.startsWith('/api/decks/'))response=await features.handle(request,clientIp);
+  else if(url.pathname.startsWith('/api/account/snapshots')||url.pathname==='/api/insights'||url.pathname==='/api/badge.svg'||url.pathname==='/api/vocabulary/export'||url.pathname==='/api/schedule.ics'||url.pathname==='/api/decks'||url.pathname.startsWith('/api/decks/'))response=await features.handle(request,clientIp);
   else if(url.pathname.startsWith('/api/')){
    const user=await auth.user(request);if(user){headers.set('oai-authenticated-user-id',user.id);headers.set('oai-authenticated-user-email',user.email);}
    response=await handleApi(new Request(request,{headers}),{DB});

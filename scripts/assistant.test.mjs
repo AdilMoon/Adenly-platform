@@ -68,3 +68,19 @@ test('Потоковый маршрут /api/assistant/stream передаёт N
  assert.equal(final.mode,'llm');
  assert.equal(final.speak,'Bonjour !');
 });
+
+test('ИИ-тьютор поддерживает ролевые сценарии и режим проверки фраз (task: check)',async()=>{
+ const assistant=createAssistant({origin,env:{ADENLY_DISABLE_OLLAMA:'1'}});
+ const checkRes=await assistant.handle(post({lang:'en',task:'check',message:'A cup of coffee'}),'ip-d');
+ assert.equal(checkRes.status,200);
+ const checkJson=await checkRes.json();
+ assert.match(checkJson.reply,/Проверка фразы/);
+ assert.equal(checkJson.speak,'A cup of coffee');
+
+ const scRes=await assistant.handle(new Request(origin+'/api/assistant/stream',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({lang:'de',task:'chat',scenario:'station',message:'Начнём диалог на вокзале'})}),'ip-d');
+ assert.equal(scRes.status,200);
+ const pkts=(await scRes.text()).trim().split('\n').map(l=>JSON.parse(l));
+ const done=pkts.find(p=>p.done);
+ assert.match(done.reply,/Вокзал/);
+ assert.ok(done.speak.length>0);
+});

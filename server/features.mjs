@@ -1,6 +1,7 @@
 import {randomUUID,randomBytes,createHash} from 'node:crypto';
 import {cloudState} from '../dist/progress-data.mjs';
-import {validateState,studyPool} from '../dist/engine.mjs';
+import {validateState,studyPool,streak,masteryStars} from '../dist/engine.mjs';
+import {levelProgress} from '../dist/gamification.mjs';
 import {courses,lessons,words} from '../dist/content.mjs';
 
 const json=(data,status=200,headers={})=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',...headers}});
@@ -139,6 +140,42 @@ function makeDeckCode(){
  return 'ADN-'+Array.from(bytes,b=>alphabet[b%alphabet.length]).join('');
 }
 
+const xmlEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+export function renderProgressBadgeSvg(rawState){
+ const s=validateState(rawState),c=courses.find(x=>x.id===s.language)||courses[0];
+ const ls=lessons.filter(l=>l.lang===c.id),done=ls.filter(l=>s.completed[l.id]).length,total=ls.length;
+ const stars=ls.reduce((n,l)=>n+masteryStars(s.completed[l.id]?.score),0);
+ const lvl=levelProgress(s.xp),days=streak(s.activity,new Date(),s.game?.frozenDays),reviewed=Object.keys(s.reviews).length;
+ const pct=total?Math.round(done/total*100):0,barW=Math.round(640*(total?done/total:0));
+ const name=xmlEsc(s.name.trim()||'Исследователь'),courseName=xmlEsc(`${c.name} (${c.native})`),rank=xmlEsc(lvl.rank);
+ return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360" role="img" aria-label="Карточка прогресса ${name}: ${courseName}, ${lvl.level} уровень">
+  <rect width="720" height="360" rx="24" fill="#251f42"/>
+  <rect x="1" y="1" width="718" height="358" rx="23" fill="none" stroke="#483f72" stroke-width="2"/>
+  <rect x="40" y="34" width="32" height="34" rx="9" fill="#635bff"/>
+  <text x="56" y="59" text-anchor="middle" fill="#fbfaff" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">a</text>
+  <text x="84" y="59" fill="#fbfaff" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">adenly</text>
+  <rect x="520" y="36" width="160" height="30" rx="15" fill="#362e5c"/>
+  <text x="600" y="56" text-anchor="middle" fill="#f5a78a" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">${xmlEsc(c.flag)} · Уровень ${lvl.level}</text>
+  <text x="40" y="114" fill="#fbfaff" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700">${name}</text>
+  <text x="40" y="142" fill="#d0cae8" font-family="Segoe UI, Arial, sans-serif" font-size="16">${courseName} — ${rank}</text>
+  <text x="40" y="182" fill="#d0cae8" font-family="Segoe UI, Arial, sans-serif" font-size="14">Маршрут курса: ${done} из ${total} уроков (${pct}%), звёзд ${stars} / ${total*3}</text>
+  <rect x="40" y="194" width="640" height="10" rx="5" fill="#3a3261"/>
+  ${barW>0?`<rect x="40" y="194" width="${Math.max(10,barW)}" height="10" rx="5" fill="#f5a78a"/>`:''}
+  <line x1="40" y1="228" x2="680" y2="228" stroke="#42396a" stroke-width="1"/>
+  <text x="40" y="266" fill="#fbfaff" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700">${s.xp} XP</text>
+  <text x="40" y="288" fill="#c0b8dd" font-family="Segoe UI, Arial, sans-serif" font-size="13">Накоплено опыта</text>
+  <text x="208" y="266" fill="#fbfaff" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700">${days} дн.</text>
+  <text x="208" y="288" fill="#c0b8dd" font-family="Segoe UI, Arial, sans-serif" font-size="13">Текущая серия</text>
+  <text x="376" y="266" fill="#fbfaff" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700">${reviewed}</text>
+  <text x="376" y="288" fill="#c0b8dd" font-family="Segoe UI, Arial, sans-serif" font-size="13">Слов в памяти</text>
+  <text x="544" y="266" fill="#fbfaff" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700">${stars} ★</text>
+  <text x="544" y="288" fill="#c0b8dd" font-family="Segoe UI, Arial, sans-serif" font-size="13">Звёзд уроков</text>
+  <text x="40" y="330" fill="#a89fcb" font-family="Segoe UI, Arial, sans-serif" font-size="12">Личный учебный маршрут Adenly · не является экзаменом CEFR</text>
+</svg>`;
+}
+
 export function createFeatures({DB,origin,auth}){
  const deckBuckets=new Map();
  function allowDeckPublish(ip){
@@ -186,9 +223,10 @@ export function createFeatures({DB,origin,auth}){
   }
   if(url.pathname==='/api/decks'||url.pathname.startsWith('/api/decks/')){
    if(url.pathname==='/api/decks'&&request.method==='GET'){
+    const current=await auth.user(request);
     const lang=courses.some(c=>c.id===url.searchParams.get('lang'))?url.searchParams.get('lang'):null;
-    const dbRows=DB?.all?(lang?await DB.all('SELECT code,lang,title,author_name,words_json,imports_count,created_at FROM shared_decks WHERE lang=? ORDER BY imports_count DESC,created_at DESC LIMIT 20',lang):await DB.all('SELECT code,lang,title,author_name,words_json,imports_count,created_at FROM shared_decks ORDER BY imports_count DESC,created_at DESC LIMIT 24')):[];
-    const fromDb=dbRows.map(r=>({code:r.code,lang:r.lang,title:r.title,authorName:r.author_name,words:JSON.parse(r.words_json),importsCount:Number(r.imports_count||0),createdAt:r.created_at}));
+    const dbRows=DB?.all?(lang?await DB.all('SELECT code,user_id,lang,title,author_name,words_json,imports_count,created_at FROM shared_decks WHERE lang=? ORDER BY imports_count DESC,created_at DESC LIMIT 20',lang):await DB.all('SELECT code,user_id,lang,title,author_name,words_json,imports_count,created_at FROM shared_decks ORDER BY imports_count DESC,created_at DESC LIMIT 24')):[];
+    const fromDb=dbRows.map(r=>({code:r.code,lang:r.lang,title:r.title,authorName:r.author_name,words:JSON.parse(r.words_json),importsCount:Number(r.imports_count||0),mine:Boolean(current&&r.user_id&&r.user_id===current.id),createdAt:r.created_at}));
     const seen=new Set(fromDb.map(d=>d.code));
     const builtin=curatedDecks.filter(d=>(!lang||d.lang===lang)&&!seen.has(d.code));
     return json({decks:[...fromDb,...builtin]});
@@ -218,7 +256,7 @@ export function createFeatures({DB,origin,auth}){
     }
     const createdAt=new Date().toISOString();
     await DB.run('INSERT INTO shared_decks (code,user_id,lang,title,author_name,words_json,imports_count,created_at) VALUES (?,?,?,?,?,?,0,?)',code,current?.id||null,lang,title,authorName,JSON.stringify(cleanWords),createdAt);
-    return json({deck:{code,lang,title,authorName,words:cleanWords,importsCount:0,createdAt}},201);
+    return json({deck:{code,lang,title,authorName,words:cleanWords,importsCount:0,mine:Boolean(current),createdAt}},201);
    }
    const sub=url.pathname.slice('/api/decks/'.length).split('/');
    const code=decodeURIComponent(sub[0]||'').trim().toUpperCase();
@@ -228,6 +266,16 @@ export function createFeatures({DB,origin,auth}){
     if(row)return json({deck:{code:row.code,lang:row.lang,title:row.title,authorName:row.author_name,words:JSON.parse(row.words_json),importsCount:Number(row.imports_count||0),createdAt:row.created_at}});
     const builtin=curatedDecks.find(d=>d.code===code);
     return builtin?json({deck:builtin}):json({error:'Подборка с таким кодом не найдена.'},404);
+   }
+   if(sub.length===1&&request.method==='DELETE'){
+    if(request.headers.get('origin')!==origin)return json({error:'Недопустимый источник запроса.'},403);
+    const current=await auth.user(request);if(!current)return json({error:'Войди в аккаунт.'},401);
+    const row=await DB.get('SELECT code,user_id,title FROM shared_decks WHERE code=?',code);
+    if(!row)return json({error:'Подборка не найдена.'},404);
+    if(!row.user_id||row.user_id!==current.id)return json({error:'Удалить подборку может только её автор.'},403);
+    await DB.run('DELETE FROM shared_decks WHERE code=? AND user_id=?',code,current.id);
+    await auth.recordAudit?.(current.id,'Удалена подборка слов',`${row.code}: ${row.title}`);
+    return json({ok:true,code});
    }
    if(sub.length===2&&sub[1]==='import'&&request.method==='POST'){
     if(request.headers.get('origin')!==origin)return json({error:'Недопустимый источник запроса.'},403);
@@ -274,6 +322,27 @@ export function createFeatures({DB,origin,auth}){
    if(!updated)return json({error:'Профиль не найден.'},404);
    await auth.recordAudit?.(current.id,'Восстановлена точка возврата',`Из снимка #${snap.revision} (${snap.xp} XP)`);
    return json({ok:true,account:{state:validState,revision:Number(updated.revision),createdAt:updated.created_at,updatedAt:updated.updated_at}});
+  }
+  if(url.pathname==='/api/badge.svg'){
+   let rawState;
+   if(request.method==='GET'){
+    const current=await auth.user(request);if(!current)return json({error:'Войди в аккаунт или передай локальный прогресс.'},401);
+    const row=await DB.get('SELECT state_json FROM accounts WHERE user_id=?',current.id);
+    if(!row)return json({error:'Профиль ещё не создан.'},404);
+    rawState=JSON.parse(row.state_json);
+   }else if(request.method==='POST'){
+    if(request.headers.get('origin')!==origin)return json({error:'Недопустимый источник запроса.'},403);
+    const parsed=await readSmallJson(request,MAX_INSIGHTS_BYTES);if(parsed.error)return parsed.error;
+    rawState=parsed.body?.state;
+   }else return json({error:'Метод не поддерживается.'},405);
+   try{
+    return new Response(renderProgressBadgeSvg(rawState),{status:200,headers:{
+     'Content-Type':'image/svg+xml; charset=utf-8',
+     'Content-Disposition':'inline; filename="adenly-progress.svg"',
+     'Cache-Control':'private, no-store',
+     'X-Content-Type-Options':'nosniff'
+    }});
+   }catch(e){return json({error:e.message||'Некорректные данные прогресса.'},400);}
   }
   if(url.pathname==='/api/insights'){
    if(request.method==='GET'){

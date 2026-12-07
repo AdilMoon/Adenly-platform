@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import http
 import {createDatabase} from '../server/database.mjs';
 import {createAdenlyServer} from '../server/app.mjs';
 import {deviceLabel} from '../server/auth.mjs';
-import {computeInsights,formatVocabularyExport} from '../server/features.mjs';
+import {computeInsights,formatVocabularyExport,renderProgressBadgeSvg} from '../server/features.mjs';
 import {initialState,finishLesson,recordAnswers,enrollWords,recordSession} from '../dist/engine.mjs';
 
 test('Определение типа устройства по User-Agent и расчёт аналитики / экспорта словаря',()=>{
@@ -29,6 +29,11 @@ test('Определение типа устройства по User-Agent и р
  assert.match(csv,/Earl Grey/);
  const tsv=formatVocabularyExport(s,'en','tsv',now);
  assert.match(tsv,/Earl Grey\tЧай с бергамотом\tёрл грей\tКафе/);
+
+ const xssSvg=renderProgressBadgeSvg({...s,name:'<script>alert(1)</script>'});
+ assert.ok(xssSvg.startsWith('<?xml'));
+ assert.match(xssSvg,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+ assert.ok(!xssSvg.includes('<script>'));
 });
 
 test('Сессии по устройствам, аудит, облачные точки возврата, аналитика, экспорт и серверная память ИИ-чата',async()=>{
@@ -141,6 +146,27 @@ test('Сессии по устройствам, аудит, облачные т�
   const impRes=await call(`/api/decks/${pubDeck.code}/import`,{method:'POST'});
   assert.equal(impRes.status,200);
   assert.equal((await impRes.json()).deck.importsCount,1);
+
+  // Author ownership check & DELETE /api/decks/:code
+  const listAsAuthor=(await (await call('/api/decks?lang=en',{cookie:cookieA})).json()).decks;
+  assert.equal(listAsAuthor.find(d=>d.code===pubDeck.code)?.mine,true);
+  const regOther=await call('/api/auth/register',{method:'POST',body:{email:'other@example.invalid',password:'Other-user-strong-12'}});
+  assert.equal(regOther.status,201);
+  const cookieOther=regOther.headers.get('set-cookie').split(';')[0];
+  const listAsOther=(await (await call('/api/decks?lang=en',{cookie:cookieOther})).json()).decks;
+  assert.equal(listAsOther.find(d=>d.code===pubDeck.code)?.mine,false);
+  assert.equal((await call(`/api/decks/${pubDeck.code}`,{method:'DELETE',cookie:cookieOther})).status,403);
+  assert.equal((await call(`/api/decks/${pubDeck.code}`,{method:'DELETE',cookie:cookieA})).status,200);
+  assert.equal((await call(`/api/decks/${pubDeck.code}`)).status,404);
+
+  // Progress badge SVG for cloud & guest
+  const badgeCloud=await call('/api/badge.svg',{cookie:cookieA});
+  assert.equal(badgeCloud.status,200);
+  assert.match(badgeCloud.headers.get('content-type'),/image\/svg\+xml/);
+  assert.match(await badgeCloud.text(),/100 XP/);
+  const badgeGuest=await call('/api/badge.svg',{method:'POST',body:{state:{...initialState(),name:'Гость & Co',xp:55}}});
+  assert.equal(badgeGuest.status,200);
+  assert.match(await badgeGuest.text(),/Гость &amp; Co/);
  }finally{
   if(prevDisable===undefined)delete process.env.ADENLY_DISABLE_OLLAMA;else process.env.ADENLY_DISABLE_OLLAMA=prevDisable;
   await new Promise(resolve=>server.close(resolve));
