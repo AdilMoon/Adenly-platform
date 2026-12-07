@@ -41,6 +41,10 @@ test('Определение типа устройства по User-Agent и р
  assert.equal(dw1.options.length,4);
  assert.equal(new Set(dw1.options).size,4);
  assert.ok(dw1.options.includes(dw1.translation));
+
+ const kkSvg=renderProgressBadgeSvg(s,'kk');
+ assert.match(kkSvg,/Ағылшын тілі/);
+ assert.match(kkSvg,/Жинақталған тәжірибе/);
 });
 
 test('Сессии по устройствам, аудит, облачные точки возврата, аналитика, экспорт и серверная память ИИ-чата',async()=>{

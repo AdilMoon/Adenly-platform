@@ -1,3 +1,4 @@
+import {getUiLang} from './i18n.mjs';
 export function createTutorView({esc,heading,audioIcon,micIcon}){
  const tutor={byLang:{},busy:false,controller:null,mode:'checking',provider:'builtin',model:'',synced:false,nextTask:'chat',grammar:{},loaded:{}};
  const messagesOf=lang=>(tutor.byLang[lang]||(tutor.byLang[lang]=[]));
@@ -7,7 +8,7 @@ export function createTutorView({esc,heading,audioIcon,micIcon}){
   if(!force&&tutor.loaded[lang])return;
   tutor.loaded[lang]=true;
   try{
-   const r=await fetch(`/api/assistant/status?lang=${encodeURIComponent(lang)}`,{cache:'no-store',credentials:'same-origin'});
+   const r=await fetch(`/api/assistant/status?lang=${encodeURIComponent(lang)}&uiLang=${getUiLang()}`,{cache:'no-store',credentials:'same-origin'});
    if(r.ok){
     const d=await r.json();
     tutor.mode=d.mode;tutor.provider=d.provider;tutor.model=d.model;tutor.synced=Boolean(d.synced);
@@ -40,7 +41,7 @@ export function createTutorView({esc,heading,audioIcon,micIcon}){
   list.push(liveMsg);
   onUpdate(true);
   try{
-   const r=await fetch('/api/assistant/stream',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,task,scenario,message:text,history,weakWordIds}),signal:ctrl.signal});
+   const r=await fetch('/api/assistant/stream',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,uiLang:getUiLang(),task,scenario,message:text,history,weakWordIds}),signal:ctrl.signal});
    if(!r.ok||!r.body){
     const errData=await r.json().catch(()=>({}));
     throw Error(errData.error||'Не удалось получить ответ тьютора.');
@@ -83,7 +84,7 @@ export function createTutorView({esc,heading,audioIcon,micIcon}){
   box.className='ai-inline-note';box.textContent='Разбираем ошибку…';
   try{
    const targetLang=q.kind==='dictation'||q.kind==='build';
-   const r=await fetch('/api/assistant',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,task:'mistake',message:q.word.word,mistake:{word:targetLang?q.word.translation:q.word.word,correct:q.accepted[0],given:answer}}),signal:AbortSignal.timeout(20000)});
+   const r=await fetch('/api/assistant',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,uiLang:getUiLang(),task:'mistake',message:q.word.word,mistake:{word:targetLang?q.word.translation:q.word.word,correct:q.accepted[0],given:answer}}),signal:AbortSignal.timeout(20000)});
    const d=await r.json();box.innerHTML=formatTutor(d.reply||'Повтори правильный вариант вслух.');
   }catch{box.textContent=`Запомни пару: ${q.word.word}: ${q.word.translation}.`;}
  }

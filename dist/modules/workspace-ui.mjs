@@ -1,3 +1,4 @@
+import {getUiLang,localizeRoot} from './i18n.mjs';
 export function createWorkspaceUi({esc,heading,courses,lessons,words}){
  const cache={insights:null,insightsKey:'',sessions:null,audit:[],snapshots:[],securityLoadedFor:'',decks:{},lastPublishedCode:'',dailyWords:{}};
 
@@ -136,7 +137,7 @@ export function createWorkspaceUi({esc,heading,courses,lessons,words}){
     if(r.ok){w=await r.json();cache.dailyWords[key]=w;}
    }catch{/* Daily word slot remains cleanly hidden if offline. */}
   }
-  if(w&&container.isConnected)container.innerHTML=renderDailyWordCard(w,{audioIcon});
+  if(w&&container.isConnected){container.innerHTML=renderDailyWordCard(w,{audioIcon});localizeRoot(container);}
  }
 
  async function openDecksModal({state,modal}){
@@ -161,9 +162,10 @@ export function createWorkspaceUi({esc,heading,courses,lessons,words}){
 
  async function openBadgeModal({state,isCloud,modal,toast}){
   try{
+   const uiLang=getUiLang();
    const r=isCloud
-    ?await fetch('/api/badge.svg',{cache:'no-store',credentials:'same-origin'})
-    :await fetch('/api/badge.svg',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({state})});
+    ?await fetch(`/api/badge.svg?uiLang=${uiLang}`,{cache:'no-store',credentials:'same-origin'})
+    :await fetch('/api/badge.svg',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({state,uiLang})});
    if(!r.ok)throw Error('Не удалось сформировать карточку прогресса.');
    const svg=await r.text();
    const url=`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;

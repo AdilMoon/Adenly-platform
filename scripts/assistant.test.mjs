@@ -110,3 +110,17 @@ test('Модель qwen3 изолирует message.thinking от content и у�
  assert.ok(!done.reply.includes('<think>'));
  assert.match(done.reply,/Доброе утро/);
 });
+
+test('ИИ-тьютор отвечает на казахском при uiLang=kk',async()=>{
+ const assistant=createAssistant({origin,env:{ADENLY_DISABLE_OLLAMA:'1'}});
+ const res=await assistant.handle(post({lang:'en',uiLang:'kk',task:'check',message:'A cup of coffee'}),'ip-kk');
+ assert.equal(res.status,200);
+ const d=await res.json();
+ assert.match(d.reply,/Сөйлемді тексеру/);
+ assert.equal(d.speak,'A cup of coffee');
+ const sres=await assistant.handle(new Request(origin+'/api/assistant/stream',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({lang:'es',uiLang:'kk',task:'chat',scenario:'cafe',message:'Сәлем'})}),'ip-kk');
+ assert.equal(sres.status,200);
+ const pkts=(await sres.text()).trim().split('\n').map(l=>JSON.parse(l));
+ const done=pkts.find(p=>p.done);
+ assert.match(done.reply,/сценарийі/);
+});
