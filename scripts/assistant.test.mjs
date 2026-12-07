@@ -84,3 +84,26 @@ test('ИИ-тьютор поддерживает ролевые сценарии
  assert.match(done.reply,/Вокзал/);
  assert.ok(done.speak.length>0);
 });
+
+test('Модель qwen3 получает think:false и /no_think, а незакрытый <think> удаляется',async()=>{
+ const enc=new TextEncoder();let seenBody=null;
+ const fakeFetch=async(url,opts)=>{
+  if(String(url).endsWith('/api/tags'))return Response.json({models:[{name:'qwen3:4b'}]});
+  if(String(url).endsWith('/api/chat')){
+   seenBody=JSON.parse(opts.body);
+   const chunks=['{"message":{"content":"\\"Good morning!\\" [гуд морнинг]"}}\n','{"message":{"content":" — Доброе утро.<think>unfinished"}}\n','{"done":true}\n'];
+   return new Response(new ReadableStream({start(c){for(const s of chunks)c.enqueue(enc.encode(s));c.close();}}),{headers:{'Content-Type':'application/x-ndjson'}});
+  }
+  throw Error('Unexpected URL '+url);
+ };
+ const assistant=createAssistant({origin,env:{OLLAMA_URL:'http://127.0.0.1:11434'},fetchImpl:fakeFetch});
+ const res=await assistant.handle(new Request(origin+'/api/assistant/stream',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({lang:'en',task:'check',message:'Good morning'})}),'ip-e');
+ assert.equal(res.status,200);
+ const pkts=(await res.text()).trim().split('\n').map(l=>JSON.parse(l));
+ const done=pkts.find(p=>p.done);
+ assert.equal(seenBody.think,false);
+ assert.match(seenBody.messages[0].content,/\/no_think$/);
+ assert.ok(!done.reply.includes('<think>'));
+ assert.ok(!done.reply.includes('unfinished'));
+ assert.match(done.reply,/Доброе утро/);
+});

@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import http
 import {createDatabase} from '../server/database.mjs';
 import {createAdenlyServer} from '../server/app.mjs';
 import {deviceLabel} from '../server/auth.mjs';
-import {computeInsights,formatVocabularyExport,renderProgressBadgeSvg} from '../server/features.mjs';
+import {computeInsights,formatVocabularyExport,renderProgressBadgeSvg,getDailyWord} from '../server/features.mjs';
 import {initialState,finishLesson,recordAnswers,enrollWords,recordSession} from '../dist/engine.mjs';
 
 test('Определение типа устройства по User-Agent и расчёт аналитики / экспорта словаря',()=>{
@@ -34,6 +34,13 @@ test('Определение типа устройства по User-Agent и р
  assert.ok(xssSvg.startsWith('<?xml'));
  assert.match(xssSvg,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
  assert.ok(!xssSvg.includes('<script>'));
+
+ const dw1=getDailyWord('es','2026-12-07'),dw2=getDailyWord('es','2026-12-07');
+ assert.equal(dw1.id,dw2.id);
+ assert.deepEqual(dw1.options,dw2.options);
+ assert.equal(dw1.options.length,4);
+ assert.equal(new Set(dw1.options).size,4);
+ assert.ok(dw1.options.includes(dw1.translation));
 });
 
 test('Сессии по устройствам, аудит, облачные точки возврата, аналитика, экспорт и серверная память ИИ-чата',async()=>{
@@ -167,6 +174,13 @@ test('Сессии по устройствам, аудит, облачные т�
   const badgeGuest=await call('/api/badge.svg',{method:'POST',body:{state:{...initialState(),name:'Гость & Co',xp:55}}});
   assert.equal(badgeGuest.status,200);
   assert.match(await badgeGuest.text(),/Гость &amp; Co/);
+
+  const dwRes=await call('/api/daily-word?lang=es&date=2026-12-07');
+  assert.equal(dwRes.status,200);
+  const dwJson=await dwRes.json();
+  assert.equal(dwJson.lang,'es');
+  assert.equal(dwJson.date,'2026-12-07');
+  assert.equal(dwJson.options.length,4);
  }finally{
   if(prevDisable===undefined)delete process.env.ADENLY_DISABLE_OLLAMA;else process.env.ADENLY_DISABLE_OLLAMA=prevDisable;
   await new Promise(resolve=>server.close(resolve));

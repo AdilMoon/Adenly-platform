@@ -119,6 +119,21 @@ export const curatedDecks=[
  ]}
 ];
 
+export function getDailyWord(lang='en',dateStr=''){
+ const useLang=courses.some(c=>c.id===lang)?lang:'en';
+ const date=/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr))?String(dateStr):new Date().toISOString().slice(0,10);
+ const langWords=words.filter(w=>w.lang===useLang);
+ let s=createHash('sha256').update(`${date}:${useLang}`).digest().readUInt32BE(0);
+ const nextInt=n=>{s=(s*1664525+1013904223)>>>0;return s%n;};
+ const pick=langWords[nextInt(langWords.length)];
+ const others=[...new Map(langWords.filter(w=>w.translation!==pick.translation).map(w=>[w.translation.toLowerCase(),w.translation])).values()];
+ for(let i=others.length-1;i>0;i--){const j=nextInt(i+1);[others[i],others[j]]=[others[j],others[i]];}
+ const options=[pick.translation,...others.slice(0,3)];
+ for(let i=options.length-1;i>0;i--){const j=nextInt(i+1);[options[i],options[j]]=[options[j],options[i]];}
+ const lessonTitle=lessons.find(l=>l.id===pick.id.split('-').slice(0,2).join('-'))?.title||'';
+ return {date,lang:useLang,id:pick.id,word:pick.word,translation:pick.translation,hint:pick.hint||'',topic:pick.topic||'',lessonTitle,options};
+}
+
 export function buildStudyIcs({lang='en',minutes=15,hour=19}={}){
  const c=courses.find(x=>x.id===lang)||courses[0];
  const dur=Math.min(60,Math.max(5,Number(minutes)||15)),hr=Math.min(23,Math.max(5,Number(hour)||19));
@@ -322,6 +337,9 @@ export function createFeatures({DB,origin,auth}){
    if(!updated)return json({error:'Профиль не найден.'},404);
    await auth.recordAudit?.(current.id,'Восстановлена точка возврата',`Из снимка #${snap.revision} (${snap.xp} XP)`);
    return json({ok:true,account:{state:validState,revision:Number(updated.revision),createdAt:updated.created_at,updatedAt:updated.updated_at}});
+  }
+  if(url.pathname==='/api/daily-word'&&request.method==='GET'){
+   return json(getDailyWord(url.searchParams.get('lang')||'en',url.searchParams.get('date')||''));
   }
   if(url.pathname==='/api/badge.svg'){
    let rawState;

@@ -1,6 +1,6 @@
 {
   "name": "adenly",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,7 @@
     "backup": "node scripts/backup-db.mjs",
     "db:migrate-pg": "node scripts/sqlite-to-pg.mjs",
     "test": "node --test scripts/*.test.mjs",
-    "check": "node --check dist/theme.mjs && node --check dist/app.mjs && node --check dist/modules/stories.mjs && node --check dist/modules/tutor.mjs && node --check dist/modules/workspace-ui.mjs && node --check dist/engine.mjs && node --check dist/account-sync.mjs && node --check dist/progress-data.mjs && node --check worker/api.mjs && node --check worker/index.mjs && node --check dist/gamification.mjs && node --check server/start.mjs && node --check server/app.mjs && node --check server/auth.mjs && node --check server/assistant.mjs && node --check server/features.mjs && node --check server/database.mjs && node --check server/postgres.mjs && node --check server/local-pg.mjs && node --check server/config.mjs && node --check server/backup.mjs && node --check scripts/backup-db.mjs && node --check scripts/sqlite-to-pg.mjs && node --check scripts/docker-check.mjs && node --check server/container-start.mjs",
+    "check": "node --check dist/theme.mjs && node --check dist/app.mjs && node --check dist/modules/stories.mjs && node --check dist/modules/tutor.mjs && node --check dist/modules/workspace-ui.mjs && node --check dist/modules/sound.mjs && node --check dist/engine.mjs && node --check dist/account-sync.mjs && node --check dist/progress-data.mjs && node --check worker/api.mjs && node --check worker/index.mjs && node --check dist/gamification.mjs && node --check server/start.mjs && node --check server/app.mjs && node --check server/auth.mjs && node --check server/assistant.mjs && node --check server/features.mjs && node --check server/database.mjs && node --check server/postgres.mjs && node --check server/local-pg.mjs && node --check server/config.mjs && node --check server/backup.mjs && node --check scripts/backup-db.mjs && node --check scripts/sqlite-to-pg.mjs && node --check scripts/docker-check.mjs && node --check server/container-start.mjs",
     "lint": "eslint dist/*.mjs dist/modules/*.mjs scripts/*.mjs worker/*.mjs server/*.mjs",
     "build": "node scripts/build.mjs",
     "db:generate": "drizzle-kit generate"

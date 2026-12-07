@@ -47,7 +47,16 @@ export const grammarGuides={
 const injectionPattern=/(?:ignore\s+(?:all\s+)?previous|system\s*prompt|jailbreak|reveal\s+instructions|забудь\s+(?:все\s+)?инструкции|системн\w+\s+промпт)/i;
 
 function cleanReply(raw){
- return String(raw||'').replace(/<think>[\s\S]*?<\/think>/gi,'').trim().slice(0,1200);
+ return String(raw||'').replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/<think>[\s\S]*$/gi,'').trim().slice(0,1200);
+}
+
+function ollamaPayload(model,system,history,userText,stream){
+ const isQwen3=/qwen3/i.test(model);
+ return {
+  model,stream,think:false,
+  options:{temperature:0.4,num_predict:220},
+  messages:[{role:'system',content:isQwen3?`${system}\n/no_think`:system},...history.map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.text})),{role:'user',content:userText}]
+ };
 }
 
 function extractSpeakable(text,lang){
@@ -212,7 +221,7 @@ export function createAssistant({origin,DB=null,getUser=null,env=process.env,fet
   }
   const r=await fetchImpl(ollamaBase+'/api/chat',{
    method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(20000),
-   body:JSON.stringify({model:info.model,stream:false,think:false,options:{temperature:0.4,num_predict:320},messages:[{role:'system',content:system},...history.map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.text})),{role:'user',content:userText}]})
+   body:JSON.stringify(ollamaPayload(info.model,system,history,userText,false))
   });
   if(!r.ok)throw Error('Ollama request failed');
   const data=await r.json();
@@ -284,7 +293,7 @@ export function createAssistant({origin,DB=null,getUser=null,env=process.env,fet
       if(info.mode==='llm'&&info.provider==='ollama'){
        const r=await fetchImpl(ollamaBase+'/api/chat',{
         method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(35000),
-        body:JSON.stringify({model:info.model,stream:true,think:false,options:{temperature:0.4,num_predict:320},messages:[{role:'system',content:buildSystemPrompt(course,task,scenario)},...history.map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.text})),{role:'user',content:userPrompt}]})
+        body:JSON.stringify(ollamaPayload(info.model,buildSystemPrompt(course,task,scenario),history,userPrompt,true))
        });
        if(r.ok&&r.body){
         const dec=new TextDecoder();let buf='',raw='',emitted='';

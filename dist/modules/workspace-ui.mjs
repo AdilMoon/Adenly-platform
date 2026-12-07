@@ -1,5 +1,5 @@
 export function createWorkspaceUi({esc,heading,courses,lessons,words}){
- const cache={insights:null,insightsKey:'',sessions:null,audit:[],snapshots:[],securityLoadedFor:'',decks:{},lastPublishedCode:''};
+ const cache={insights:null,insightsKey:'',sessions:null,audit:[],snapshots:[],securityLoadedFor:'',decks:{},lastPublishedCode:'',dailyWords:{}};
 
  function clientTsv(state,lang){
   const list=[...words,...state.customWords].filter(w=>w.lang===lang),now=Date.now();
@@ -101,7 +101,43 @@ export function createWorkspaceUi({esc,heading,courses,lessons,words}){
   return body+`<div class="account-footer"><p>После входа на другом устройстве используй ${authProvider==='password'?'тот же email и пароль':'этот же аккаунт ChatGPT'}. При отсутствии связи изменения ожидают отправки на текущем устройстве.</p><a href="${authProvider==='password'?'#account':'/signout-with-chatgpt?return_to=%2F%23account'}" target="_top" data-logout>Выйти из аккаунта</a></div>`;
  }
 
- return {exportVocabulary,loadInsights,renderInsightsSection,renderLangPopover,loadSecurityDetails,clearSecurityCache,renderAccountPage,openDecksModal,importDeckByCode,publishCustomDeck,deleteOwnDeck,openBadgeModal};
+ return {exportVocabulary,loadInsights,renderInsightsSection,renderHeatmap84,loadDailyWord,renderDailyWordCard,renderLangPopover,loadSecurityDetails,clearSecurityCache,renderAccountPage,openDecksModal,importDeckByCode,publishCustomDeck,deleteOwnDeck,openBadgeModal};
+
+ function renderHeatmap84(state,dayKeyFn){
+  const now=new Date(),goal=state.goal||15;
+  const cells=[];
+  for(let i=83;i>=0;i--){
+   const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);
+   const k=dayKeyFn(d),a=state.activity[k],mins=a?.minutes||0;
+   const lvl=!mins?0:mins>=goal*1.5||(a?.lessons||0)>=2?4:mins>=goal?3:mins>=Math.max(5,goal/2)?2:1;
+   const label=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+   cells.push(`<button type="button" class="hm-cell hm-l${lvl}" data-day="${k}" aria-label="${label}: ${mins} мин" title="${label}: ${mins} мин"></button>`);
+  }
+  return `<div class="heatmap-wrap"><div class="heatmap-grid" role="group" aria-label="Календарь практики за 12 недель">${cells.join('')}</div><div class="heatmap-legend"><span>Меньше</span>${[0,1,2,3,4].map(n=>`<i class="hm-cell hm-l${n}" aria-hidden="true"></i>`).join('')}<span>Больше</span></div></div>`;
+ }
+
+ function readDailyAnswer(date,lang){
+  try{const raw=localStorage.getItem(`adenly.dailyWord.${date}.${lang}`);return raw?JSON.parse(raw):null;}catch{return null;}
+ }
+
+ function renderDailyWordCard(w,{audioIcon}){
+  if(!w)return '';
+  const answered=readDailyAnswer(w.date,w.lang);
+  return `<section class="daily-word-card" aria-label="Слово дня"><div class="daily-word-head"><span class="device-badge" style="margin:0">Слово дня</span><small class="meta">${esc(w.lessonTitle||w.topic||'Базовый курс')}</small>${answered?'<small class="daily-word-done">Проверено сегодня ✓</small>':''}</div><div class="daily-word-main"><div><strong>${esc(w.word)}</strong>${w.hint?` <small class="meta">[${esc(w.hint)}]</small>`:''}</div><div class="form-actions" style="margin:0"><button type="button" class="audio" data-speak="${esc(w.id)}" aria-label="Послушать ${esc(w.word)}">${audioIcon()}</button><button type="button" class="text-button" data-explain-word="${esc(w.id)}">Разбор с ИИ</button></div></div><div class="daily-word-opts">${(w.options||[]).map(opt=>{const right=opt===w.translation,picked=answered?.picked===opt,cls=answered?(right?'correct':picked?'wrong':''):'';return `<button type="button" class="option ${cls}" data-daily-opt="${esc(opt)}" data-daily-ans="${esc(w.translation)}" data-daily-id="${esc(w.id)}" data-daily-date="${esc(w.date)}" ${answered?'disabled':''}>${esc(opt)}</button>`;}).join('')}</div></section>`;
+ }
+
+ async function loadDailyWord({lang,date,audioIcon,container}){
+  if(!container)return;
+  const key=`${date}:${lang}`;
+  let w=cache.dailyWords[key];
+  if(!w){
+   try{
+    const r=await fetch(`/api/daily-word?lang=${encodeURIComponent(lang)}&date=${encodeURIComponent(date)}`,{cache:'no-store'});
+    if(r.ok){w=await r.json();cache.dailyWords[key]=w;}
+   }catch{/* Daily word slot remains cleanly hidden if offline. */}
+  }
+  if(w&&container.isConnected)container.innerHTML=renderDailyWordCard(w,{audioIcon});
+ }
 
  async function openDecksModal({state,modal}){
   const lang=state.language,c=courses.find(x=>x.id===lang)||courses[0];
