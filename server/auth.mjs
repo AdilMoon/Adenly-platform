@@ -24,7 +24,9 @@ export function createAuth(DB,origin){
   CREATE TABLE IF NOT EXISTS account_snapshots (id TEXT PRIMARY KEY NOT NULL,user_id TEXT NOT NULL,revision INTEGER NOT NULL,xp INTEGER NOT NULL,lessons_count INTEGER NOT NULL,language TEXT NOT NULL,note TEXT NOT NULL,state_json TEXT NOT NULL,created_at TEXT NOT NULL);
   CREATE INDEX IF NOT EXISTS account_snapshots_user ON account_snapshots(user_id,created_at);
   CREATE TABLE IF NOT EXISTS tutor_messages (id TEXT PRIMARY KEY NOT NULL,user_id TEXT NOT NULL REFERENCES auth_users(id) ON DELETE CASCADE,lang TEXT NOT NULL,role TEXT NOT NULL,text TEXT NOT NULL,speak TEXT NOT NULL,source TEXT NOT NULL,created_at TEXT NOT NULL);
-  CREATE INDEX IF NOT EXISTS tutor_messages_user_lang ON tutor_messages(user_id,lang,created_at);`);
+  CREATE INDEX IF NOT EXISTS tutor_messages_user_lang ON tutor_messages(user_id,lang,created_at);
+  CREATE TABLE IF NOT EXISTS shared_decks (code TEXT PRIMARY KEY NOT NULL,user_id TEXT REFERENCES auth_users(id) ON DELETE CASCADE,lang TEXT NOT NULL,title TEXT NOT NULL,author_name TEXT NOT NULL,words_json TEXT NOT NULL,imports_count INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL);
+  CREATE INDEX IF NOT EXISTS shared_decks_lang ON shared_decks(lang,imports_count);`);
  }
  const cookie=(token,age=lifetime)=>`${cookieName}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${secure?'; Secure':''}`;
  const tokenFrom=request=>request.headers.get('cookie')?.split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='))?.slice(cookieName.length+1)||'';

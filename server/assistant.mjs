@@ -213,7 +213,8 @@ export function createAssistant({origin,DB=null,getUser=null,env=process.env,fet
    await DB.run('DELETE FROM tutor_messages WHERE user_id=? AND lang=?',current.id,lang);
    return json({ok:true});
   }
-  if(url.pathname!=='/api/assistant')return json({error:'Не найдено.'},404);
+  if(url.pathname!=='/api/assistant'&&url.pathname!=='/api/assistant/stream')return json({error:'Не найдено.'},404);
+  const wantStream=url.pathname==='/api/assistant/stream';
   if(request.method!=='POST')return json({error:'Нужен POST.'},405);
   if(request.headers.get('origin')!==origin)return json({error:'Недопустимый источник запроса.'},403);
   if(!allowIp(ip))return json({error:'Слишком много запросов к ассистенту. Подожди пару минут.'},429);
@@ -240,8 +241,67 @@ export function createAssistant({origin,DB=null,getUser=null,env=process.env,fet
 
   const current=getUser?await getUser(request):null;
   const info=await detectProvider();
+  const userPrompt=task==='mistake'&&mistake?`Задание: «${mistake.word}». Правильный ответ: «${mistake.correct}». Ответ ученика: «${mistake.given}». Объясни ошибку.`:task==='coach'?`Трудные слова ученика (${course.name}): ${weakWords.length?weakWords.map(w=>`${w.word} (${w.translation})`).join(', '):'активных ошибок нет'}. Сообщение: ${message||'Составь короткий план практики.'}`:message;
+
+  if(wantStream){
+   const enc=new TextEncoder();
+   const stream=new ReadableStream({
+    async start(controller){
+     const send=obj=>controller.enqueue(enc.encode(JSON.stringify(obj)+'\n'));
+     try{
+      if(info.mode==='llm'&&info.provider==='ollama'){
+       const r=await fetchImpl(ollamaBase+'/api/chat',{
+        method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(22000),
+        body:JSON.stringify({model:info.model,stream:true,think:false,options:{temperature:0.4,num_predict:320},messages:[{role:'system',content:buildSystemPrompt(course,task)},...history.map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.text})),{role:'user',content:userPrompt}]})
+       });
+       if(r.ok&&r.body){
+        const dec=new TextDecoder();let buf='',raw='',emitted='';
+        for await(const chunk of r.body){
+         buf+=dec.decode(chunk,{stream:true});
+         const lines=buf.split('\n');buf=lines.pop()||'';
+         for(const line of lines){
+          if(!line.trim())continue;
+          let parsed;try{parsed=JSON.parse(line);}catch{continue;}
+          const piece=parsed.message?.content||'';
+          if(piece){
+           raw+=piece;
+           if(raw.includes('<think>')&&!raw.includes('</think>'))continue;
+           const visible=cleanReply(raw);
+           const delta=visible.slice(emitted.length);
+           if(delta){emitted=visible;send({delta});}
+          }
+         }
+        }
+        const finalReply=cleanReply(raw);
+        if(finalReply){
+         const speak=extractSpeakable(finalReply,lang),source=`ИИ (${info.model})`;
+         if(current&&task!=='mistake')await saveChatTurn(current.id,lang,message,finalReply,speak,source);
+         send({done:true,reply:finalReply,speak,mode:'llm',provider:info.provider,model:info.model,synced:Boolean(current&&DB)});
+         controller.close();return;
+        }
+       }
+      }else if(info.mode==='llm'){
+       const reply=await callLlm(info,buildSystemPrompt(course,task),history,userPrompt);
+       if(reply){
+        send({delta:reply});
+        const speak=extractSpeakable(reply,lang),source=`ИИ (${info.model})`;
+        if(current&&task!=='mistake')await saveChatTurn(current.id,lang,message,reply,speak,source);
+        send({done:true,reply,speak,mode:'llm',provider:info.provider,model:info.model,synced:Boolean(current&&DB)});
+        controller.close();return;
+       }
+      }
+     }catch{/* Fall through to built-in tutor on stream failure. */}
+     const fallback=localTutorReply({lang,task,message,weakWords,mistake});
+     if(current&&task!=='mistake')await saveChatTurn(current.id,lang,message,fallback.reply,fallback.speak||'','Тьютор Adenly');
+     send({delta:fallback.reply});
+     send({done:true,...fallback,mode:'builtin',provider:'builtin',model:'adenly-tutor-v1',synced:Boolean(current&&DB)});
+     controller.close();
+    }
+   });
+   return new Response(stream,{status:200,headers:{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+  }
+
   if(info.mode==='llm'){
-   const userPrompt=task==='mistake'&&mistake?`Задание: «${mistake.word}». Правильный ответ: «${mistake.correct}». Ответ ученика: «${mistake.given}». Объясни ошибку.`:task==='coach'?`Трудные слова ученика (${course.name}): ${weakWords.length?weakWords.map(w=>`${w.word} (${w.translation})`).join(', '):'активных ошибок нет'}. Сообщение: ${message||'Составь короткий план практики.'}`:message;
    try{
     const reply=await callLlm(info,buildSystemPrompt(course,task),history,userPrompt);
     if(reply){

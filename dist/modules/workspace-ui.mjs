@@ -1,5 +1,5 @@
 export function createWorkspaceUi({esc,heading,courses,lessons,words}){
- const cache={insights:null,insightsKey:'',sessions:null,audit:[],snapshots:[],securityLoadedFor:''};
+ const cache={insights:null,insightsKey:'',sessions:null,audit:[],snapshots:[],securityLoadedFor:'',decks:{},lastPublishedCode:''};
 
  function clientTsv(state,lang){
   const list=[...words,...state.customWords].filter(w=>w.lang===lang),now=Date.now();
@@ -101,5 +101,48 @@ export function createWorkspaceUi({esc,heading,courses,lessons,words}){
   return body+`<div class="account-footer"><p>После входа на другом устройстве используй ${authProvider==='password'?'тот же email и пароль':'этот же аккаунт ChatGPT'}. При отсутствии связи изменения ожидают отправки на текущем устройстве.</p><a href="${authProvider==='password'?'#account':'/signout-with-chatgpt?return_to=%2F%23account'}" target="_top" data-logout>Выйти из аккаунта</a></div>`;
  }
 
- return {exportVocabulary,loadInsights,renderInsightsSection,renderLangPopover,loadSecurityDetails,clearSecurityCache,renderAccountPage};
+ return {exportVocabulary,loadInsights,renderInsightsSection,renderLangPopover,loadSecurityDetails,clearSecurityCache,renderAccountPage,openDecksModal,importDeckByCode,publishCustomDeck};
+
+ async function openDecksModal({state,modal}){
+  const lang=state.language,c=courses.find(x=>x.id===lang)||courses[0];
+  let list=cache.decks[lang]||[];
+  if(!list.length){
+   try{const r=await fetch(`/api/decks?lang=${encodeURIComponent(lang)}`,{cache:'no-store'});if(r.ok)list=(await r.json()).decks||[];cache.decks[lang]=list;}catch{/* Offline keeps empty list. */}
+  }
+  const ownCustom=state.customWords.filter(w=>w.lang===lang);
+  modal(`<h2>Подборки слов: ${c.name}</h2><p>Добавляй тематические наборы в один клик или делись собственными словами по коду.</p><form id="deck-code-form" class="tutor-compose" style="margin-top:var(--space-md)"><label class="sr-only" for="deck-code-input">Код подборки</label><input id="deck-code-input" name="code" maxlength="16" placeholder="Код подборки, например ADN-ENIT" required><button class="btn secondary" type="submit">Импорт по коду</button></form><p class="account-error" id="deck-feedback" role="status" aria-live="polite"></p><div class="snapshot-list">${list.length?list.map(d=>`<div class="snapshot-row"><div><strong>${esc(d.title)} <span class="device-badge">${esc(d.code)}</span></strong><small>${esc(d.authorName)}, слов: ${d.words.length} (${d.words.slice(0,3).map(w=>esc(w.word)).join(', ')}${d.words.length>3?'…':''})</small></div><button type="button" class="btn secondary" data-import-deck="${esc(d.code)}" style="min-height:40px;padding:var(--space-2xs) var(--space-md)">Добавить</button></div>`).join(''):'<p class="subtext">Не удалось загрузить каталог подборок.</p>'}</div>${ownCustom.length?`<details class="batch-words"><summary>Поделиться своими словами (${ownCustom.length})</summary><form id="deck-publish-form" class="form-grid"><label>Название твоей подборки<input name="title" required minlength="2" maxlength="60" placeholder="Например, Лексика к поездке"></label><button class="btn" type="submit">Опубликовать и получить код</button></form>${cache.lastPublishedCode?`<div class="deck-share-box"><span>Код подборки: <strong id="published-deck-code">${esc(cache.lastPublishedCode)}</strong></span><button type="button" class="text-button" data-copy-code="${esc(cache.lastPublishedCode)}">Скопировать код</button></div>`:''}</details>`:'<p class="subtext" style="margin-top:var(--space-md)">Добавь свои слова в словарь, чтобы собрать собственную подборку и получить код для друзей.</p>'}`);
+ }
+
+ async function importDeckByCode(rawCode,{state,normalize,save,onDone}){
+  const code=String(rawCode||'').trim().toUpperCase(),fb=document.getElementById('deck-feedback');
+  if(fb)fb.textContent='';
+  try{
+   const r=await fetch(`/api/decks/${encodeURIComponent(code)}/import`,{method:'POST',credentials:'same-origin'});
+   const d=await r.json();if(!r.ok)throw Error(d.error||'Подборка не найдена.');
+   const deck=d.deck,targetLang=deck.lang;
+   const existing=new Set([...words,...state.customWords].filter(w=>w.lang===targetLang).map(w=>normalize(w.word)));
+   let added=0;
+   for(const item of deck.words||[]){
+    if(state.customWords.length>=5000)break;
+    const key=normalize(item.word);if(!key||existing.has(key))continue;
+    existing.add(key);
+    state.customWords.push({id:`custom-${crypto.randomUUID()}`,word:item.word,translation:item.translation,...(item.hint?{hint:item.hint}:{}),lang:targetLang,topic:item.topic||deck.title});
+    added++;
+   }
+   if(targetLang!==state.language)state.language=targetLang;
+   save();delete cache.decks[targetLang];
+   onDone(added?`Добавлено новых слов из «${deck.title}»: ${added}.`:`Все слова из «${deck.title}» уже есть в твоём словаре.`);
+  }catch(e){if(fb)fb.textContent=e.message||'Не удалось импортировать подборку.';}
+ }
+
+ async function publishCustomDeck(title,{state,onPublished}){
+  const lang=state.language,ownCustom=state.customWords.filter(w=>w.lang===lang).slice(0,60),fb=document.getElementById('deck-feedback');
+  if(!ownCustom.length)return;
+  try{
+   const r=await fetch('/api/decks',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,title,authorName:state.name,words:ownCustom})});
+   const d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось опубликовать подборку.');
+   cache.lastPublishedCode=d.deck.code;delete cache.decks[lang];
+   onPublished(d.deck.code);
+  }catch(e){if(fb)fb.textContent=e.message||'Ошибка публикации.';}
+ }
 }

@@ -1,5 +1,5 @@
 export function createTutorView({esc,heading,audioIcon,micIcon}){
- const tutor={byLang:{},busy:false,mode:'checking',provider:'builtin',model:'',synced:false,grammar:{},loaded:{}};
+ const tutor={byLang:{},busy:false,controller:null,mode:'checking',provider:'builtin',model:'',synced:false,grammar:{},loaded:{}};
  const messagesOf=lang=>(tutor.byLang[lang]||(tutor.byLang[lang]=[]));
  const formatTutor=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/^•\s+/gm,'');
 
@@ -19,6 +19,7 @@ export function createTutorView({esc,heading,audioIcon,micIcon}){
  }
 
  async function clear(lang,onReady){
+  tutor.controller?.abort();tutor.controller=null;tutor.busy=false;
   tutor.byLang[lang]=[];
   if(tutor.synced){
    try{await fetch(`/api/assistant/history?lang=${encodeURIComponent(lang)}`,{method:'DELETE',credentials:'same-origin'});}catch{/* Ignore offline clear error. */}
@@ -26,19 +27,56 @@ export function createTutorView({esc,heading,audioIcon,micIcon}){
   onReady();
  }
 
+ function stop(){tutor.controller?.abort();}
+
  async function ask(message,task,{lang,weakWordIds,onUpdate}){
   if(tutor.busy)return;
   const text=String(message||'').trim();if(!text&&task==='chat')return;
-  const list=messagesOf(lang);
-  tutor.busy=true;if(text)list.push({role:'user',text});onUpdate();
+  const list=messagesOf(lang),history=list.slice(-6).map(m=>({role:m.role,text:m.text}));
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),24000);
+  tutor.controller=ctrl;tutor.busy=true;
+  if(text)list.push({role:'user',text});
+  const liveMsg={role:'assistant',text:'',speak:'',source:'Ассистент печатает…',streaming:true};
+  list.push(liveMsg);
+  onUpdate(true);
   try{
-   const history=list.slice(-7,-1).map(m=>({role:m.role,text:m.text}));
-   const r=await fetch('/api/assistant',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,task,message:text,history,weakWordIds}),signal:AbortSignal.timeout(22000)});
-   const d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось получить ответ тьютора.');
-   tutor.mode=d.mode||tutor.mode;tutor.provider=d.provider||tutor.provider;tutor.model=d.model||tutor.model;tutor.synced=Boolean(d.synced);
-   list.push({role:'assistant',text:d.reply,speak:d.speak||'',source:d.mode==='llm'?`ИИ (${d.model})`:'Тьютор Adenly'});
-  }catch(e){list.push({role:'assistant',text:e.message||'Сервер тьютора временно недоступен.',speak:'',source:'Система'});}
-  finally{tutor.busy=false;onUpdate(true);}
+   const r=await fetch('/api/assistant/stream',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,task,message:text,history,weakWordIds}),signal:ctrl.signal});
+   if(!r.ok||!r.body){
+    const errData=await r.json().catch(()=>({}));
+    throw Error(errData.error||'Не удалось получить ответ тьютора.');
+   }
+   const dec=new TextDecoder();let buf='';
+   for await(const chunk of r.body){
+    buf+=dec.decode(chunk,{stream:true});
+    const lines=buf.split('\n');buf=lines.pop()||'';
+    for(const line of lines){
+     if(!line.trim())continue;
+     let pkt;try{pkt=JSON.parse(line);}catch{continue;}
+     if(pkt.delta){
+      liveMsg.text+=pkt.delta;
+      const node=document.getElementById('tutor-live-stream');
+      if(node){node.innerHTML=formatTutor(liveMsg.text);const log=document.getElementById('tutor-log');if(log)log.scrollTop=log.scrollHeight;}
+     }
+     if(pkt.done){
+      tutor.mode=pkt.mode||tutor.mode;tutor.provider=pkt.provider||tutor.provider;tutor.model=pkt.model||tutor.model;tutor.synced=Boolean(pkt.synced);
+      liveMsg.text=pkt.reply||liveMsg.text;liveMsg.speak=pkt.speak||'';liveMsg.source=pkt.mode==='llm'?`ИИ (${pkt.model})`:'Тьютор Adenly';delete liveMsg.streaming;
+     }
+    }
+   }
+   delete liveMsg.streaming;
+   if(!liveMsg.text)liveMsg.text='Ответ завершён.';
+  }catch(e){
+   delete liveMsg.streaming;
+   if(e.name==='AbortError'){
+    liveMsg.source='Остановлено';
+    if(!liveMsg.text)liveMsg.text='Генерация остановлена.';
+   }else{
+    liveMsg.source='Система';
+    liveMsg.text=e.message||'Сервер тьютора временно недоступен.';
+   }
+  }finally{
+   clearTimeout(timer);tutor.controller=null;tutor.busy=false;onUpdate(true);
+  }
  }
 
  async function explainMistake({lang,q,answer,box}){
@@ -63,8 +101,8 @@ export function createTutorView({esc,heading,audioIcon,micIcon}){
    const byTopic=essentials.reduce((m,w)=>{const k=w.topic||'Полезные фразы';m.set(k,[...(m.get(k)||[]),w]);return m;},new Map());
    return heading(`Разговорник: ${c.name}`,favs.length?'Твоя подборка избранных и собственных фраз для поездки и повторения.':'Базовый дорожный набор фраз (добавляй слова в избранное, чтобы собрать свой список).',`<button type="button" class="btn secondary no-print" data-action="print-phrasebook">Печать / PDF</button>`)+tabs+[...byTopic.entries()].map(([topic,items])=>`<section class="phrasebook-group"><h2>${esc(topic)}</h2><div class="word-table">${items.map(w=>`<div class="word-row"><button type="button" class="audio no-print" data-speak="${esc(w.id)}" aria-label="Послушать ${esc(w.word)}">${audioIcon()}</button><div class="word-detail"><strong>${esc(w.word)}</strong>${w.hint?`<small class="word-hint">[${esc(w.hint)}]</small>`:''}</div><span>${esc(w.translation)}</span><small class="topic">${c.flag}</small><span class="no-print"></span></div>`).join('')}</div></section>`).join('');
   }
-  return heading(`ИИ-ассистент: ${c.name}`,'Практикуй диалог, разбирай грамматику фраз и получай персональные подсказки по своим ошибкам.',`<span class="combo-pill">${engineLabel}</span>`)+tabs+`<div class="tutor-shell"><div class="tutor-prompts"><button type="button" class="btn secondary" data-tutor-prompt="Давай разыграем диалог в кафе на ${esc(c.name)}" data-tutor-task="chat">Диалог в кафе</button><button type="button" class="btn secondary" data-tutor-prompt="Разбери мои текущие ошибки и составь план" data-tutor-task="coach">Мои ошибки и план</button><button type="button" class="btn secondary" data-tutor-prompt="${esc(sample)}" data-tutor-task="explain">Разбор фразы «${esc(sample)}»</button>${list.length?'<button type="button" class="text-button" data-action="tutor-clear">Очистить историю</button>':''}</div><div class="tutor-log" id="tutor-log" aria-live="polite">${list.length?list.map(m=>`<div class="tutor-msg ${m.role}"><small>${m.role==='user'?'Ты':esc(m.source||'Тьютор Adenly')}</small><div class="tutor-text">${formatTutor(m.text)}</div>${m.speak?`<div class="audio-row"><button type="button" class="text-button" data-tutor-speak="${esc(m.speak)}" data-tutor-rate="${speechRate}">Послушать</button><button type="button" class="text-button" data-tutor-speak="${esc(m.speak)}" data-tutor-rate="0.58">0.6× Медленно</button></div>`:''}</div>`).join(''):`<p class="subtext">Выбери быструю кнопку выше или напиши любую фразу на русском или ${esc(c.native)}: я помогу перевести, объясню грамматику или поддержу разговор.</p>`}${tutor.busy?'<div class="tutor-thinking" role="status"><span></span><span></span><span></span><small>Ассистент формулирует ответ…</small></div>':''}</div><form id="tutor-form" class="tutor-compose"><label class="sr-only" for="tutor-input">Сообщение для ИИ-ассистента</label><input id="tutor-input" name="message" maxlength="400" autocomplete="off" placeholder="Напиши фразу или вопрос по языку ${esc(c.name)}…" ${tutor.busy?'disabled':''}><button type="button" class="btn secondary" data-action="tutor-mic" aria-label="Сказать голосом">${micIcon()}</button><button type="submit" class="btn" ${tutor.busy?'disabled':''}>${tutor.busy?'Ждём…':'Отправить'}</button></form></div>`;
+  return heading(`ИИ-ассистент: ${c.name}`,'Практикуй диалог, разбирай грамматику фраз и получай потоковые подсказки в реальном времени.',`<span class="combo-pill">${engineLabel}</span>`)+tabs+`<div class="tutor-shell"><div class="tutor-prompts"><button type="button" class="btn secondary" data-tutor-prompt="Давай разыграем диалог в кафе на ${esc(c.name)}" data-tutor-task="chat">Диалог в кафе</button><button type="button" class="btn secondary" data-tutor-prompt="Разбери мои текущие ошибки и составь план" data-tutor-task="coach">Мои ошибки и план</button><button type="button" class="btn secondary" data-tutor-prompt="${esc(sample)}" data-tutor-task="explain">Разбор фразы «${esc(sample)}»</button>${list.length?'<button type="button" class="text-button" data-action="tutor-clear">Очистить историю</button>':''}</div><div class="tutor-log" id="tutor-log" aria-live="polite">${list.length?list.map(m=>`<div class="tutor-msg ${m.role}"><small>${m.role==='user'?'Ты':esc(m.source||'Тьютор Adenly')}</small><div class="tutor-text" ${m.streaming?'id="tutor-live-stream"':''}>${m.text?formatTutor(m.text):(m.streaming?'<span class="tutor-thinking"><span></span><span></span><span></span></span>':'')}</div>${m.speak?`<div class="audio-row"><button type="button" class="text-button" data-tutor-speak="${esc(m.speak)}" data-tutor-rate="${speechRate}">Послушать</button><button type="button" class="text-button" data-tutor-speak="${esc(m.speak)}" data-tutor-rate="0.58">0.6× Медленно</button></div>`:''}</div>`).join(''):`<p class="subtext">Выбери быструю кнопку выше или напиши любую фразу на русском или ${esc(c.native)}: я помогу перевести, объясню грамматику или поддержу разговор.</p>`}</div><form id="tutor-form" class="tutor-compose"><label class="sr-only" for="tutor-input">Сообщение для ИИ-ассистента</label><input id="tutor-input" name="message" maxlength="400" autocomplete="off" placeholder="Напиши фразу или вопрос по языку ${esc(c.name)}…" ${tutor.busy?'disabled':''}><button type="button" class="btn secondary" data-action="tutor-mic" aria-label="Сказать голосом" ${tutor.busy?'disabled':''}>${micIcon()}</button>${tutor.busy?'<button type="button" class="btn secondary" data-action="tutor-stop">Стоп</button>':'<button type="submit" class="btn">Отправить</button>'}</form></div>`;
  }
 
- return {resetLoaded(){tutor.loaded={};tutor.byLang={};},clear,ensureStatus,ask,explainMistake,renderPage};
+ return {resetLoaded(){tutor.loaded={};tutor.byLang={};},clear,stop,ensureStatus,ask,explainMistake,renderPage};
 }

@@ -1,4 +1,4 @@
-import {randomUUID} from 'node:crypto';
+import {randomUUID,randomBytes,createHash} from 'node:crypto';
 import {cloudState} from '../dist/progress-data.mjs';
 import {validateState,studyPool} from '../dist/engine.mjs';
 import {courses,lessons,words} from '../dist/content.mjs';
@@ -73,7 +73,81 @@ export function formatVocabularyExport(rawState,lang='en',format='tsv',now=Date.
  return (format==='csv'?'\uFEFF':'')+[header,...rows].join('\n')+'\n';
 }
 
+export const curatedDecks=[
+ {code:'ADN-ENIT',lang:'en',title:'IT и работа в команде',authorName:'Редакция Adenly',importsCount:12,words:[
+  {word:'Code review',translation:'Проверка кода',hint:'коуд ревью',topic:'IT и команда'},
+  {word:'Deploy to production',translation:'Выкатить в продакшен',hint:'деплой ту продакшн',topic:'IT и команда'},
+  {word:'Fix a bug',translation:'Исправить ошибку',hint:'фикс э баг',topic:'IT и команда'},
+  {word:'Daily standup',translation:'Короткая планёрка',hint:'дэйли стэндап',topic:'IT и команда'},
+  {word:'Pull request',translation:'Запрос на слияние',hint:'пул рикуэст',topic:'IT и команда'}
+ ]},
+ {code:'ADN-ESFD',lang:'es',title:'Тапас и вечер в городе',authorName:'Редакция Adenly',importsCount:9,words:[
+  {word:'Una mesa para dos',translation:'Столик на двоих',hint:'уна меса пара дос',topic:'Гастрономия'},
+  {word:'Sin hielo por favor',translation:'Без льда, пожалуйста',hint:'син йело пор фавор',topic:'Гастрономия'},
+  {word:'Pan con tomate',translation:'Хлеб с томатами',hint:'пан кон томате',topic:'Гастрономия'},
+  {word:'Qué recomiendas',translation:'Что порекомендуешь',hint:'ке рекомьендас',topic:'Гастрономия'},
+  {word:'Para llevar',translation:'С собой навынос',hint:'пара йевар',topic:'Гастрономия'}
+ ]},
+ {code:'ADN-FRCF',lang:'fr',title:'Булочная и утренний кофе',authorName:'Редакция Adenly',importsCount:8,words:[
+  {word:'Un croissant chaud',translation:'Тёплый круассан',hint:'эн круассан шо',topic:'Булочная'},
+  {word:'Une baguette tradition',translation:'Традиционный багет',hint:'юн багет традисьон',topic:'Булочная'},
+  {word:'Sur place ou à emporter',translation:'В зале или с собой',hint:'сюр пляс у а ампорте',topic:'Булочная'},
+  {word:'Un café crème',translation:'Кофе со сливками',hint:'эн кафе крем',topic:'Булочная'},
+  {word:'Bonne journée',translation:'Хорошего дня',hint:'бон журне',topic:'Булочная'}
+ ]},
+ {code:'ADN-DETR',lang:'de',title:'Вокзал и пересадка',authorName:'Редакция Adenly',importsCount:7,words:[
+  {word:'Welches Gleis',translation:'Какая платформа',hint:'вельхес глайс',topic:'Поезда'},
+  {word:'Pünktlich',translation:'Вовремя, по расписанию',hint:'пюнктлихь',topic:'Поезда'},
+  {word:'Umsteigen',translation:'Сделать пересадку',hint:'умштайген',topic:'Поезда'},
+  {word:'Sitzplatz reservieren',translation:'Забронировать место',hint:'зитцплатц резервирен',topic:'Поезда'},
+  {word:'Nächster Halt',translation:'Следующая остановка',hint:'нехстер хальт',topic:'Поезда'}
+ ]},
+ {code:'ADN-ITAR',lang:'it',title:'Прогулка и джелато',authorName:'Редакция Adenly',importsCount:10,words:[
+  {word:'Un gelato piccolo',translation:'Маленькое мороженое',hint:'ун джелато пикколо',topic:'Город'},
+  {word:'Che bella vista',translation:'Какой красивый вид',hint:'ке белла виста',topic:'Город'},
+  {word:'Ingresso libero',translation:'Свободный вход',hint:'ингрессо либеро',topic:'Город'},
+  {word:'Un bicchiere d’acqua',translation:'Стакан воды',hint:'ун биккьере даккуа',topic:'Город'},
+  {word:'A più tardi',translation:'До скорого сегодня',hint:'а пью тарди',topic:'Город'}
+ ]},
+ {code:'ADN-TRBZ',lang:'tr',title:'Чайная и паром',authorName:'Редакция Adenly',importsCount:11,words:[
+  {word:'Bir çay lütfen',translation:'Один чай, пожалуйста',hint:'бир чай лютфен',topic:'Стамбул'},
+  {word:'Vapur iskelesi',translation:'Причал парома',hint:'вапур искелеси',topic:'Стамбул'},
+  {word:'Taze simit',translation:'Свежий симит',hint:'тазе симит',topic:'Стамбул'},
+  {word:'Ellerinize sağlık',translation:'Спасибо повару (золотые руки)',hint:'эллеринизе саалык',topic:'Стамбул'},
+  {word:'Kolay gelsin',translation:'Лёгкой работы',hint:'колай гельсин',topic:'Стамбул'}
+ ]}
+];
+
+export function buildStudyIcs({lang='en',minutes=15,hour=19}={}){
+ const c=courses.find(x=>x.id===lang)||courses[0];
+ const dur=Math.min(60,Math.max(5,Number(minutes)||15)),hr=Math.min(23,Math.max(5,Number(hour)||19));
+ const d=new Date(),pad=n=>String(n).padStart(2,'0');
+ const stamp=`${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
+ const startLocal=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(hr)}0000`;
+ return [
+  'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Adenly//Language Workbench//RU','CALSCALE:GREGORIAN',
+  'BEGIN:VEVENT',`UID:adenly-${c.id}-${dur}@adenly.local`,`DTSTAMP:${stamp}`,
+  `DTSTART:${startLocal}`,`DURATION:PT${dur}M`,'RRULE:FREQ=DAILY',
+  `SUMMARY:Adenly: ${c.name} (${dur} мин)`,
+  `DESCRIPTION:Ежедневная практика языка (${c.name}): один урок\\, интервальные карточки или чтение в контексте.`,
+  'END:VEVENT','END:VCALENDAR',''
+ ].join('\r\n');
+}
+
+function makeDeckCode(){
+ const alphabet='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',bytes=randomBytes(4);
+ return 'ADN-'+Array.from(bytes,b=>alphabet[b%alphabet.length]).join('');
+}
+
 export function createFeatures({DB,origin,auth}){
+ const deckBuckets=new Map();
+ function allowDeckPublish(ip){
+  const now=Date.now(),key=createHash('sha256').update(String(ip)).digest('hex'),cur=deckBuckets.get(key);
+  for(const [k,v] of deckBuckets)if(v.until<=now)deckBuckets.delete(k);
+  if(cur&&cur.count>=15)return false;
+  deckBuckets.set(key,{count:(cur?.count||0)+1,until:cur?.until||(now+900000)});
+  return true;
+ }
  async function readSmallJson(request,max=260000){
   if(!request.headers.get('content-type')?.startsWith('application/json'))return {error:json({error:'Нужен JSON.'},415)};
   try{
@@ -99,8 +173,74 @@ export function createFeatures({DB,origin,auth}){
   return {id,revision:Number(row.revision),xp:state.xp,lessonsCount,language:state.language,note:cleanNote,createdAt};
  }
 
- async function handle(request){
+ async function handle(request,clientIp='unknown'){
   const url=new URL(request.url);
+  if(url.pathname==='/api/schedule.ics'&&request.method==='GET'){
+   const lang=url.searchParams.get('lang')||'en',minutes=url.searchParams.get('minutes')||'15',hour=url.searchParams.get('hour')||'19';
+   return new Response(buildStudyIcs({lang,minutes,hour}),{status:200,headers:{
+    'Content-Type':'text/calendar; charset=utf-8',
+    'Content-Disposition':'attachment; filename="adenly-study-schedule.ics"',
+    'Cache-Control':'no-store',
+    'X-Content-Type-Options':'nosniff'
+   }});
+  }
+  if(url.pathname==='/api/decks'||url.pathname.startsWith('/api/decks/')){
+   if(url.pathname==='/api/decks'&&request.method==='GET'){
+    const lang=courses.some(c=>c.id===url.searchParams.get('lang'))?url.searchParams.get('lang'):null;
+    const dbRows=DB?.all?(lang?await DB.all('SELECT code,lang,title,author_name,words_json,imports_count,created_at FROM shared_decks WHERE lang=? ORDER BY imports_count DESC,created_at DESC LIMIT 20',lang):await DB.all('SELECT code,lang,title,author_name,words_json,imports_count,created_at FROM shared_decks ORDER BY imports_count DESC,created_at DESC LIMIT 24')):[];
+    const fromDb=dbRows.map(r=>({code:r.code,lang:r.lang,title:r.title,authorName:r.author_name,words:JSON.parse(r.words_json),importsCount:Number(r.imports_count||0),createdAt:r.created_at}));
+    const seen=new Set(fromDb.map(d=>d.code));
+    const builtin=curatedDecks.filter(d=>(!lang||d.lang===lang)&&!seen.has(d.code));
+    return json({decks:[...fromDb,...builtin]});
+   }
+   if(url.pathname==='/api/decks'&&request.method==='POST'){
+    if(request.headers.get('origin')!==origin)return json({error:'Недопустимый источник запроса.'},403);
+    if(!allowDeckPublish(clientIp))return json({error:'Слишком много публикаций. Попробуй позже.'},429);
+    const parsed=await readSmallJson(request,32768);if(parsed.error)return parsed.error;
+    const b=parsed.body||{},lang=courses.some(c=>c.id===b.lang)?b.lang:'en';
+    const title=String(b.title||'').replace(/\p{Cc}/gu,' ').trim().slice(0,60);
+    const authorName=String(b.authorName||'Участник Adenly').replace(/\p{Cc}/gu,' ').trim().slice(0,40)||'Участник Adenly';
+    if(title.length<2)return json({error:'Укажи название подборки (от 2 символов).'},400);
+    const rawWords=Array.isArray(b.words)?b.words.slice(0,60):[];
+    const cleanWords=rawWords.map(w=>({
+     word:String(w?.word||'').replace(/\p{Cc}/gu,' ').trim().slice(0,100),
+     translation:String(w?.translation||'').replace(/\p{Cc}/gu,' ').trim().slice(0,150),
+     ...(w?.hint?{hint:String(w.hint).replace(/\p{Cc}/gu,' ').trim().slice(0,80)}:{}),
+     topic:String(w?.topic||title).replace(/\p{Cc}/gu,' ').trim().slice(0,60)||title
+    })).filter(w=>w.word&&w.translation);
+    if(!cleanWords.length)return json({error:'Добавь хотя бы одно слово с переводом.'},400);
+    const current=await auth.user(request);
+    let code=makeDeckCode();
+    for(let attempt=0;attempt<5;attempt++){
+     const exists=await DB.get('SELECT code FROM shared_decks WHERE code=?',code);
+     if(!exists&&!curatedDecks.some(d=>d.code===code))break;
+     code=makeDeckCode();
+    }
+    const createdAt=new Date().toISOString();
+    await DB.run('INSERT INTO shared_decks (code,user_id,lang,title,author_name,words_json,imports_count,created_at) VALUES (?,?,?,?,?,?,0,?)',code,current?.id||null,lang,title,authorName,JSON.stringify(cleanWords),createdAt);
+    return json({deck:{code,lang,title,authorName,words:cleanWords,importsCount:0,createdAt}},201);
+   }
+   const sub=url.pathname.slice('/api/decks/'.length).split('/');
+   const code=decodeURIComponent(sub[0]||'').trim().toUpperCase();
+   if(!/^ADN-[A-Z0-9]{4,8}$/.test(code))return json({error:'Неверный код подборки (формат ADN-XXXX).'},400);
+   if(sub.length===1&&request.method==='GET'){
+    const row=await DB.get('SELECT code,lang,title,author_name,words_json,imports_count,created_at FROM shared_decks WHERE code=?',code);
+    if(row)return json({deck:{code:row.code,lang:row.lang,title:row.title,authorName:row.author_name,words:JSON.parse(row.words_json),importsCount:Number(row.imports_count||0),createdAt:row.created_at}});
+    const builtin=curatedDecks.find(d=>d.code===code);
+    return builtin?json({deck:builtin}):json({error:'Подборка с таким кодом не найдена.'},404);
+   }
+   if(sub.length===2&&sub[1]==='import'&&request.method==='POST'){
+    if(request.headers.get('origin')!==origin)return json({error:'Недопустимый источник запроса.'},403);
+    const row=await DB.get('SELECT code,lang,title,author_name,words_json,imports_count,created_at FROM shared_decks WHERE code=?',code);
+    if(row){
+     await DB.run('UPDATE shared_decks SET imports_count=imports_count+1 WHERE code=?',code);
+     return json({deck:{code:row.code,lang:row.lang,title:row.title,authorName:row.author_name,words:JSON.parse(row.words_json),importsCount:Number(row.imports_count||0)+1,createdAt:row.created_at}});
+    }
+    const builtin=curatedDecks.find(d=>d.code===code);
+    return builtin?json({deck:builtin}):json({error:'Подборка с таким кодом не найдена.'},404);
+   }
+   return json({error:'Метод не поддерживается.'},405);
+  }
   if(url.pathname==='/api/account/snapshots'){
    const current=await auth.user(request);if(!current)return json({error:'Войди в аккаунт.'},401);
    if(request.method==='GET'){

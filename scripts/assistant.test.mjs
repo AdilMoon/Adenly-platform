@@ -45,3 +45,26 @@ test('ИИ-ассистент подключает локальную модел
  assert.equal(fb.mode,'builtin');
  assert.match(fb.reply,/Привет/);
 });
+
+test('Потоковый маршрут /api/assistant/stream передаёт NDJSON-дельты в реальном времени и отрезает <think>',async()=>{
+ const enc=new TextEncoder();
+ const fakeFetch=async url=>{
+  if(String(url).endsWith('/api/tags'))return Response.json({models:[{name:'qwen3:4b'}]});
+  if(String(url).endsWith('/api/chat')){
+   const chunks=['{"message":{"content":"<think>plan"}}\n','{"message":{"content":"</think>\\"Bonjour !\\"\\n"}}\n','{"message":{"content":"Здравствуйте! Как дела?"}}\n','{"done":true}\n'];
+   return new Response(new ReadableStream({start(c){for(const s of chunks)c.enqueue(enc.encode(s));c.close();}}),{headers:{'Content-Type':'application/x-ndjson'}});
+  }
+  throw Error('Unexpected URL '+url);
+ };
+ const assistant=createAssistant({origin,env:{OLLAMA_URL:'http://127.0.0.1:11434'},fetchImpl:fakeFetch});
+ const res=await assistant.handle(new Request(origin+'/api/assistant/stream',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({lang:'fr',task:'chat',message:'Bonjour'})}),'ip-c');
+ assert.equal(res.status,200);
+ assert.match(res.headers.get('content-type'),/application\/x-ndjson/);
+ const packets=(await res.text()).trim().split('\n').map(l=>JSON.parse(l));
+ const deltas=packets.filter(p=>p.delta).map(p=>p.delta).join('');
+ const final=packets.find(p=>p.done);
+ assert.ok(!deltas.includes('<think>'));
+ assert.match(deltas,/Bonjour/);
+ assert.equal(final.mode,'llm');
+ assert.equal(final.speak,'Bonjour !');
+});

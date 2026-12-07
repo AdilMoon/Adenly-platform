@@ -66,3 +66,14 @@ export const pgTutorMessages = pgTable('tutor_messages', {
   source: text('source').notNull(),
   createdAt: text('created_at').notNull(),
 }, (table) => [index('tutor_messages_user_lang').on(table.userId, table.lang, table.createdAt)]);
+
+export const pgSharedDecks = pgTable('shared_decks', {
+  code: text('code').primaryKey().notNull(),
+  userId: text('user_id').references(() => pgAuthUsers.id, { onDelete: 'cascade' }),
+  lang: text('lang').notNull(),
+  title: text('title').notNull(),
+  authorName: text('author_name').notNull(),
+  wordsJson: text('words_json').notNull(),
+  importsCount: integer('imports_count').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+}, (table) => [index('shared_decks_lang').on(table.lang, table.importsCount)]);

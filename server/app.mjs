@@ -17,7 +17,7 @@ export function createAdenlyServer({DB,origin}){
   const clientIp=forwarded||req.socket.remoteAddress||'unknown';
   if(url.pathname.startsWith('/api/auth/'))response=await auth.handle(request,clientIp);
   else if(url.pathname.startsWith('/api/assistant'))response=await assistant.handle(request,clientIp);
-  else if(url.pathname.startsWith('/api/account/snapshots')||url.pathname==='/api/insights'||url.pathname==='/api/vocabulary/export')response=await features.handle(request);
+  else if(url.pathname.startsWith('/api/account/snapshots')||url.pathname==='/api/insights'||url.pathname==='/api/vocabulary/export'||url.pathname==='/api/schedule.ics'||url.pathname==='/api/decks'||url.pathname.startsWith('/api/decks/'))response=await features.handle(request,clientIp);
   else if(url.pathname.startsWith('/api/')){
    const user=await auth.user(request);if(user){headers.set('oai-authenticated-user-id',user.id);headers.set('oai-authenticated-user-email',user.email);}
    response=await handleApi(new Request(request,{headers}),{DB});
@@ -31,6 +31,12 @@ export function createAdenlyServer({DB,origin}){
     else {try{const ext=path.extname(file),cache=/\.(?:jpe?g|webp|png)$/.test(ext)?'public, max-age=86400':'no-cache';response=new Response(await readFile(file),{headers:{'Content-Type':types[ext],'Cache-Control':cache}});}catch{response=new Response('Not found',{status:404});}}
    }
   }
-  res.writeHead(response.status,{...Object.fromEntries(response.headers),'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Frame-Options':'DENY','Content-Security-Policy':csp});res.end(req.method==='HEAD'?undefined:Buffer.from(await response.arrayBuffer()));
+  const outHeaders={...Object.fromEntries(response.headers),'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Frame-Options':'DENY','Content-Security-Policy':csp};
+  if(req.method!=='HEAD'&&response.body&&response.headers.get('content-type')?.startsWith('application/x-ndjson')){
+   res.writeHead(response.status,outHeaders);
+   for await(const chunk of response.body)res.write(chunk);
+   res.end();return;
+  }
+  res.writeHead(response.status,outHeaders);res.end(req.method==='HEAD'?undefined:Buffer.from(await response.arrayBuffer()));
  }catch{if(!res.headersSent)res.writeHead(500,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end('{"error":"Временная ошибка сервера. Попробуй позже."}');}});
 }

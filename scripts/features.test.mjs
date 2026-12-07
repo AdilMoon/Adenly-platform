@@ -120,6 +120,27 @@ test('Сессии по устройствам, аудит, облачные т�
   assert.equal(stEs.history.length,0);
   assert.equal((await call('/api/assistant/history?lang=en',{method:'DELETE',cookie:cookieA})).status,200);
   assert.equal((await (await call('/api/assistant/status?lang=en',{cookie:cookieA})).json()).history.length,0);
+
+  // Calendar .ics export and Shared Word Decks publish + import
+  const icsRes=await call('/api/schedule.ics?lang=es&minutes=20&hour=18');
+  assert.equal(icsRes.status,200);
+  assert.match(icsRes.headers.get('content-type'),/text\/calendar/);
+  const icsText=await icsRes.text();
+  assert.match(icsText,/BEGIN:VCALENDAR/);
+  assert.match(icsText,/DURATION:PT20M/);
+  assert.match(icsText,/RRULE:FREQ=DAILY/);
+
+  const curated=(await (await call('/api/decks?lang=en')).json()).decks;
+  assert.ok(curated.some(d=>d.code==='ADN-ENIT'));
+
+  const pubRes=await call('/api/decks',{method:'POST',cookie:cookieA,body:{lang:'en',title:'Лексика аэропорта',authorName:'Амина',words:[{word:'Boarding pass',translation:'Посадочный талон',hint:'бординг пас'}]}});
+  assert.equal(pubRes.status,201);
+  const pubDeck=(await pubRes.json()).deck;
+  assert.match(pubDeck.code,/^ADN-[A-Z0-9]{4}$/);
+
+  const impRes=await call(`/api/decks/${pubDeck.code}/import`,{method:'POST'});
+  assert.equal(impRes.status,200);
+  assert.equal((await impRes.json()).deck.importsCount,1);
  }finally{
   if(prevDisable===undefined)delete process.env.ADENLY_DISABLE_OLLAMA;else process.env.ADENLY_DISABLE_OLLAMA=prevDisable;
   await new Promise(resolve=>server.close(resolve));
