@@ -33,7 +33,7 @@ export function createTutorView({esc,heading,audioIcon,micIcon}){
   if(tutor.busy)return;
   const text=String(message||'').trim();if(!text&&task==='chat')return;
   const list=messagesOf(lang),history=list.slice(-6).map(m=>({role:m.role,text:m.text}));
-  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),24000);
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),38000);
   tutor.controller=ctrl;tutor.busy=true;
   if(text)list.push({role:'user',text});
   const liveMsg={role:'assistant',text:'',speak:'',source:'Ассистент печатает…',streaming:true};

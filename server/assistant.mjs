@@ -251,7 +251,7 @@ export function createAssistant({origin,DB=null,getUser=null,env=process.env,fet
      try{
       if(info.mode==='llm'&&info.provider==='ollama'){
        const r=await fetchImpl(ollamaBase+'/api/chat',{
-        method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(22000),
+        method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(35000),
         body:JSON.stringify({model:info.model,stream:true,think:false,options:{temperature:0.4,num_predict:320},messages:[{role:'system',content:buildSystemPrompt(course,task)},...history.map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.text})),{role:'user',content:userPrompt}]})
        });
        if(r.ok&&r.body){

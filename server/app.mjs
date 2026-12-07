@@ -4,7 +4,7 @@ const root=path.resolve(fileURLToPath(new URL('../dist/',import.meta.url))),type
 const csp="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
 export function createAdenlyServer({DB,origin}){
  const auth=createAuth(DB,origin),assistant=createAssistant({origin,DB,getUser:r=>auth.user(r)}),features=createFeatures({DB,origin,auth}),expected=new URL(origin);if(expected.origin!==origin)throw Error('ADENLY_ORIGIN must be an origin without a path or trailing slash.');
- return http.createServer({requestTimeout:15000,headersTimeout:10000},async(req,res)=>{try{
+ return http.createServer({requestTimeout:45000,headersTimeout:10000},async(req,res)=>{try{
   const url=new URL(req.url,origin);let response;
   if(url.pathname==='/healthz'&&['GET','HEAD'].includes(req.method)){
    const ready=await DB.ready();
@@ -28,7 +28,7 @@ export function createAdenlyServer({DB,origin}){
    if(!response){
     const relative=decoded==='/'?'/index.html':decoded,file=path.resolve(root,'.'+relative);
     if(!file.startsWith(root+path.sep)||relative.startsWith('/server/')||relative.startsWith('/.openai/')||!types[path.extname(file)])response=new Response('Not found',{status:404});
-    else {try{const ext=path.extname(file),cache=/\.(?:jpe?g|webp|png)$/.test(ext)?'public, max-age=86400':'no-cache';response=new Response(await readFile(file),{headers:{'Content-Type':types[ext],'Cache-Control':cache}});}catch{response=new Response('Not found',{status:404});}}
+    else {try{const ext=path.extname(file),cache=/\.(?:jpe?g|webp|png)$/.test(ext)?'public, max-age=86400':'no-store';response=new Response(await readFile(file),{headers:{'Content-Type':types[ext],'Cache-Control':cache}});}catch{response=new Response('Not found',{status:404});}}
    }
   }
   const outHeaders={...Object.fromEntries(response.headers),'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Frame-Options':'DENY','Content-Security-Policy':csp};
