@@ -6,12 +6,16 @@
 
 ```mermaid
 flowchart TB
-  subgraph APP["1. Рабочее приложение Adenly 1.2"]
-    DIST["dist/ — SPA, модули tutor/workspace-ui/sound, токены CSS"]
-    SRV["server/ — Node.js HTTP-сервер, Auth (scrypt), ИИ-тьютор, Features API"]
+  subgraph APP["1. Рабочее приложение Adenly 1.4 (Backend / Frontend)"]
+    FE["frontend/src/{core,features} — исходники UI (i18n kk/ru, sound, tutor, workspace-ui)"]
+    DIST["dist/ — рантайм SPA и синхронизированные modules/ (<250 КБ)"]
+    BE["backend/{domain,middleware} — чистая бизнес-логика, CSP, /api/metrics"]
+    SRV["server/ — Node.js HTTP-сервер, Auth (scrypt), PostgreSQL/SQLite, ИИ-тьютор"]
     WORKER["worker/ — Общий REST API и сборка для Sites адаптера"]
     DBLAYER["db/ и drizzle/ — Схема PostgreSQL/SQLite и миграции"]
+    FE -->|"npm run sync:frontend"| DIST
     DIST -->|"fetch /api/*"| SRV
+    SRV --> BE
     SRV --> WORKER
     SRV --> DBLAYER
     WORKER --> DBLAYER
@@ -47,8 +51,10 @@ flowchart TB
 
 | Папка / файл | Назначение (что внутри) | От чего зависит | Кем используется |
 | --- | --- | --- | --- |
-| [`server/`](server/) | Самостоятельный HTTP-сервер (`start.mjs`, `app.mjs`), собственная регистрация и сессии (`auth.mjs`), PostgreSQL/SQLite (`database.mjs`, `postgres.mjs`, `local-pg.mjs`), ИИ-тьютор (`assistant.mjs` с Ollama `qwen3:4b` и fallback), серверные фичи (`features.mjs`: `/api/daily-word`, `/api/badge.svg`, `/api/decks`, `/api/insights`, `/api/schedule.ics`, снимки и экспорт) | `db/`, `drizzle/`, `worker/api.mjs`, `dist/` | Браузерный клиент, тесты `scripts/*.test.mjs`, Docker |
-| [`dist/`](dist/) | Фронтенд без стороннего бандлера: `index.html`, токены `tokens.css`, стили `styles.css`, ядро `app.mjs`, движок повторений `engine.mjs`, геймификация `gamification.mjs`, клиентские модули `modules/tutor.mjs`, `modules/workspace-ui.mjs`, `modules/sound.mjs`, `modules/stories.mjs` и фото в `dist/photos/` | API маршруты `/api/*` в `server/` | Пользователь в браузере; верхнеуровневый объём ограничен `< 250 КБ` (`scripts/selfcheck.py`) |
+| [`backend/`](backend/README.md) | **Чистый backend-слой**: доменные модули `domain/` (`daily-word.mjs`, `badge-svg.mjs`, `insights.mjs`, `schedule-ics.mjs`, `decks.mjs`) и HTTP-middleware `middleware/` (`security-headers.mjs`, `request-metrics.mjs` для `/api/metrics`) | `dist/engine.mjs`, `dist/content.mjs` | `server/app.mjs`, `server/features.mjs` |
+| [`server/`](server/) | Транспортный Node.js HTTP-сервер (`start.mjs`, `app.mjs`), собственная регистрация и сессии (`auth.mjs`), PostgreSQL/SQLite (`database.mjs`, `postgres.mjs`, `local-pg.mjs`), ИИ-тьютор (`assistant.mjs`) и оркестратор фич (`features.mjs`) | `backend/`, `db/`, `drizzle/`, `worker/api.mjs`, `dist/` | Браузерный клиент, тесты `scripts/*.test.mjs`, Docker |
+| [`frontend/`](frontend/README.md) | **Канонические исходники фронтенда**: ядро `src/core/` (`i18n.mjs`, `icons.mjs`, `sound.mjs`) и фичи `src/features/` (`stories.mjs`, `tutor.mjs`, `workspace-ui.mjs`) с синхронизацией в `dist/modules/` при сборке | API маршруты `/api/*` | `scripts/sync-frontend.mjs` -> `dist/modules/` |
+| [`dist/`](dist/) | Рантайм-SPA: `index.html`, токены `tokens.css`, стили `styles.css`, ядро `app.mjs`, `engine.mjs`, `gamification.mjs`, синхронизированные `modules/*.mjs` и фото в `dist/photos/` | API маршруты `/api/*` в `server/` | Пользователь в браузере; верхнеуровневый объём ограничен `< 250 КБ` (`scripts/selfcheck.py`) |
 | [`worker/`](worker/) | Унифицированный API-обработчик прогресса (`api.mjs`) и адаптер для Cloudflare/Sites (`index.mjs`), собираемый скриптом `scripts/build.mjs` | `dist/progress-data.mjs` | `server/app.mjs` и внешний Sites dispatch |
 | [`db/`](db/) и [`drizzle/`](drizzle/) | Схема БД Drizzle (`db/schema.ts`), применённые SQL-миграции SQLite (`drizzle/`) и PostgreSQL (`drizzle/postgres/0000_init.sql`) | PostgreSQL 17 или SQLite WAL | `server/database.mjs`, `server/postgres.mjs`, `scripts/sqlite-to-pg.mjs` |
 | [`labs/`](labs/README.md) | **Самодостаточный каталог 15 лабораторных работ**: 15 папок `LZ-01_...`..`LZ-15_...` (в каждой — `README.md`, готовый `.docx` и вложенная `artifacts/` с CSV, `.ipynb`, PNG, Mermaid-схемами, ADR и 4 резюме) + единый [`Adenly_Полный_пакет_ЛЗ_1-15.docx`](labs/Adenly_Полный_пакет_ЛЗ_1-15.docx) | `data/`, `notebooks/`, `docs/`, `scripts/export_docx.py` | Преподаватель, команда, портфолио для собеседований |

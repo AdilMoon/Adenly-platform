@@ -1,6 +1,6 @@
 import {getUiLang,localizeRoot} from './i18n.mjs';
 export function createWorkspaceUi({esc,heading,courses,lessons,words}){
- const cache={insights:null,insightsKey:'',sessions:null,audit:[],snapshots:[],securityLoadedFor:'',decks:{},lastPublishedCode:'',dailyWords:{}};
+ const cache={insights:null,insightsKey:'',metrics:null,metricsAt:0,sessions:null,audit:[],snapshots:[],securityLoadedFor:'',decks:{},lastPublishedCode:'',dailyWords:{}};
 
  function clientTsv(state,lang){
   const list=[...words,...state.customWords].filter(w=>w.lang===lang),now=Date.now();
@@ -89,9 +89,9 @@ export function createWorkspaceUi({esc,heading,courses,lessons,words}){
   if(info.preview)body+='<p class="notice">Локальная проверка с тестовым аккаунтом. Реальный вход через ChatGPT здесь не выполняется.</p>';
   if(!info.user&&authProvider==='password'){
    const registering=new URLSearchParams(location.hash.split('?')[1]).get('auth')==='register';
-   return body+loginForm(registering);
+   return body+loginForm(registering)+renderSystemStatusCard();
   }
-  if(!info.user)return body+`<section class="account-connect"><h2>Один аккаунт для твоего маршрута</h2><p>Войди через ChatGPT, затем создай профиль Adenly. Уроки, слова, история и настройки будут доступны после входа на другом устройстве.</p><a class="btn" href="/signin-with-chatgpt?return_to=%2F%23account" target="_top">Войти или зарегистрироваться</a><p class="subtext">Adenly использует твой аккаунт ChatGPT для входа. Отдельный пароль не нужен.</p>${info.error?`<p class="account-error" role="alert">${esc(info.error)}</p><button class="btn secondary" type="button" data-action="sync-retry">Проверить подключение</button>`:''}</section>`;
+  if(!info.user)return body+`<section class="account-connect"><h2>Один аккаунт для твоего маршрута</h2><p>Войди через ChatGPT, затем создай профиль Adenly. Уроки, слова, история и настройки будут доступны после входа на другом устройстве.</p><a class="btn" href="/signin-with-chatgpt?return_to=%2F%23account" target="_top">Войти или зарегистрироваться</a><p class="subtext">Adenly использует твой аккаунт ChatGPT для входа. Отдельный пароль не нужен.</p>${info.error?`<p class="account-error" role="alert">${esc(info.error)}</p><button class="btn secondary" type="button" data-action="sync-retry">Проверить подключение</button>`:''}</section>`+renderSystemStatusCard();
   if(!info.account)return body+`<section class="account-connect"><h2>Создай профиль Adenly</h2><p>Вход выполнен: ${esc(info.user.email)}. Выбери имя для учёбы.</p><form class="form-grid" id="account-register-form"><label>Имя или псевдоним<input name="name" maxlength="40" required value="${esc(guest.onboarded?guest.name:'')}" placeholder="Как тебя называть"></label><label>Язык<select name="language">${courses.map(c=>`<option value="${c.id}" ${guest.language===c.id?'selected':''}>${c.name}</option>`).join('')}</select></label><label>Цель на день<select name="goal">${[5,10,15,20,30].map(n=>`<option value="${n}" ${guest.goal===n?'selected':''}>${n} минут</option>`).join('')}</select></label>${local?`<label class="check-label"><input type="checkbox" name="transfer"><span>Перенести прогресс этого устройства: ${guest.xp} XP, уроков ${Object.keys(guest.completed).length}. Гостевая копия останется в браузерах отдельно.</span></label>`:'<p class="subtext">Профиль начнётся с чистого маршрута.</p>'}<p class="account-error" id="account-error" role="alert">${esc(info.error||info.warning)}</p><button type="submit" class="btn" ${info.status==='saving'?'disabled':''}>Создать аккаунт Adenly</button></form></section>`;
   const conflict=info.remote;
   body+=`<section class="account-identity"><span class="account-avatar" aria-hidden="true">${esc(state.name.slice(0,1).toUpperCase())}</span><div><h2>${esc(state.name)}</h2><p>${esc(info.user.email)}</p><small>Профиль создан ${new Date(info.account.createdAt).toLocaleDateString('ru-RU')}, ревизия #${info.account.revision}</small></div><button type="button" class="btn secondary" data-action="settings">Настройки обучения</button></section><section class="account-sync"><h2>Прогресс в облаке</h2><p class="sync-state">${esc(syncLabels[info.status])}</p><p class="subtext">${info.account.updatedAt?'Последняя подтверждённая запись: '+new Date(info.account.updatedAt).toLocaleString('ru-RU'):''}</p>${info.error?`<p class="account-error" role="alert">${esc(info.error)}</p>`:''}${info.warning?`<p class="account-error" role="alert">${esc(info.warning)}</p>`:''}<div class="account-metrics"><div><strong>${state.xp}</strong><span>XP в профиле</span></div><div><strong>${Object.keys(state.completed).length}</strong><span>уроков пройдено</span></div><div><strong>${state.customWords.length}</strong><span>своих слов</span></div></div><div class="form-actions"><button class="btn" type="button" data-action="sync-retry" ${info.status==='saving'?'disabled':''}>Синхронизировать сейчас</button><button class="btn secondary" type="button" data-action="export">Скачать JSON</button><button class="btn secondary" type="button" data-action="export-csv">Словарь CSV</button></div></section>`;
@@ -99,10 +99,30 @@ export function createWorkspaceUi({esc,heading,courses,lessons,words}){
   if(authProvider==='password')body+=renderSnapshotsBlock();
   if(local)body+=`<details class="guest-transfer"><summary>Гостевой прогресс этого устройства</summary><p>В браузере есть отдельная копия: ${guest.xp} XP, уроков ${Object.keys(guest.completed).length}. Она не отправляется в аккаунт автоматически.</p><div class="form-actions"><button type="button" class="btn secondary" data-action="transfer-guest">Перенести эту копию в аккаунт</button><button type="button" class="text-button" data-action="export-guest">Скачать гостевую копию</button></div></details>`;
   if(authProvider==='password')body+=renderSecurityBlock(activeSessions);
+  body+=renderSystemStatusCard();
   return body+`<div class="account-footer"><p>После входа на другом устройстве используй ${authProvider==='password'?'тот же email и пароль':'этот же аккаунт ChatGPT'}. При отсутствии связи изменения ожидают отправки на текущем устройстве.</p><a href="${authProvider==='password'?'#account':'/signout-with-chatgpt?return_to=%2F%23account'}" target="_top" data-logout>Выйти из аккаунта</a></div>`;
  }
 
- return {exportVocabulary,loadInsights,renderInsightsSection,renderHeatmap84,loadDailyWord,renderDailyWordCard,renderLangPopover,loadSecurityDetails,clearSecurityCache,renderAccountPage,openDecksModal,importDeckByCode,publishCustomDeck,deleteOwnDeck,openBadgeModal};
+ async function loadSystemMetrics(onReady){
+  if(cache.metrics&&Date.now()-cache.metricsAt<10000)return;
+  try{
+   const r=await fetch('/api/metrics',{cache:'no-store'});
+   if(r.ok){cache.metrics=await r.json();cache.metricsAt=Date.now();onReady();}
+  }catch{/* Offline mode keeps account screen responsive without live telemetry. */}
+ }
+
+ function renderSystemStatusCard(){
+  const m=cache.metrics;
+  if(!m)return '';
+  const aiLabel=m.ai?`${m.ai.provider} (${m.ai.model})`:'builtin';
+  return `<section class="account-security" aria-label="Статус сервера и системы"><h2>Статус сервера и системы</h2><div class="sys-metrics-grid"><div><small>Версия</small><strong>${esc(m.version)}</strong></div><div><small>База данных</small><strong>${esc(m.engine==='postgres'?'PostgreSQL 17':'SQLite')}</strong></div><div><small>ИИ-модель</small><strong>${esc(aiLabel)}</strong></div><div><small>Аптайм</small><strong>${m.uptimeSec} s</strong></div><div><small>Запросов</small><strong>${m.requestsTotal}</strong></div><div><small>Задержка p95</small><strong>${m.p95Ms} ms</strong></div><div><small>Память RSS</small><strong>${m.memoryRssMb} MB</strong></div></div></section>`;
+ }
+
+ function openShortcutsModal(modal){
+  modal('<h2>Горячие клавиши и управление</h2><div class="kbd-list"><div><strong>Ctrl+K / /</strong><span>Открыть палитру команд</span></div><div><strong>1 – 4</strong><span>Быстрый выбор ответа 1–4</span></div><div><strong>Enter</strong><span>Проверить / продолжить</span></div><div><strong>Space</strong><span>Перевернуть 3D-карточку</span></div><div><strong>R</strong><span>Озвучить фразу карточки</span></div><div><strong>?</strong><span>Справка по клавишам</span></div><div><strong>Esc</strong><span>Закрыть окно</span></div></div><div class="form-actions"><button type="button" class="btn" data-action="close">Понятно</button></div>');
+ }
+
+ return {exportVocabulary,loadInsights,renderInsightsSection,renderHeatmap84,loadDailyWord,renderDailyWordCard,renderLangPopover,loadSecurityDetails,clearSecurityCache,renderAccountPage,openDecksModal,importDeckByCode,publishCustomDeck,deleteOwnDeck,openBadgeModal,loadSystemMetrics,openShortcutsModal};
 
  function renderHeatmap84(state,dayKeyFn){
   const now=new Date(),goal=state.goal||15;

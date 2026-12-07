@@ -37,6 +37,7 @@ jobs:
           path: |
             dist/
             server/
+            backend/
             worker/
             drizzle/
             package.json

@@ -4,6 +4,7 @@ WORKDIR /app
 COPY --chown=node:node package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY --chown=node:node server ./server
+COPY --chown=node:node backend ./backend
 COPY --chown=node:node worker ./worker
 COPY --chown=node:node drizzle ./drizzle
 COPY --chown=node:node dist ./dist

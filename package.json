@@ -1,6 +1,6 @@
 {
   "name": "adenly",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,9 +8,10 @@
     "preview:sites": "node scripts/serve.mjs",
     "backup": "node scripts/backup-db.mjs",
     "db:migrate-pg": "node scripts/sqlite-to-pg.mjs",
+    "sync:frontend": "node scripts/sync-frontend.mjs",
     "test": "node --test scripts/*.test.mjs",
-    "check": "node --check dist/theme.mjs && node --check dist/app.mjs && node --check dist/modules/stories.mjs && node --check dist/modules/tutor.mjs && node --check dist/modules/workspace-ui.mjs && node --check dist/modules/sound.mjs && node --check dist/modules/icons.mjs && node --check dist/modules/i18n.mjs && node --check dist/engine.mjs && node --check dist/account-sync.mjs && node --check dist/progress-data.mjs && node --check worker/api.mjs && node --check worker/index.mjs && node --check dist/gamification.mjs && node --check server/start.mjs && node --check server/app.mjs && node --check server/auth.mjs && node --check server/assistant.mjs && node --check server/features.mjs && node --check server/database.mjs && node --check server/postgres.mjs && node --check server/local-pg.mjs && node --check server/config.mjs && node --check server/backup.mjs && node --check scripts/backup-db.mjs && node --check scripts/sqlite-to-pg.mjs && node --check scripts/docker-check.mjs && node --check server/container-start.mjs",
-    "lint": "eslint dist/*.mjs dist/modules/*.mjs scripts/*.mjs worker/*.mjs server/*.mjs",
+    "check": "node --check dist/theme.mjs && node --check dist/app.mjs && node --check dist/modules/stories.mjs && node --check dist/modules/tutor.mjs && node --check dist/modules/workspace-ui.mjs && node --check dist/modules/sound.mjs && node --check dist/modules/icons.mjs && node --check dist/modules/i18n.mjs && node --check frontend/src/core/i18n.mjs && node --check frontend/src/core/sound.mjs && node --check frontend/src/core/icons.mjs && node --check frontend/src/features/stories.mjs && node --check frontend/src/features/tutor.mjs && node --check frontend/src/features/workspace-ui.mjs && node --check backend/domain/daily-word.mjs && node --check backend/domain/badge-svg.mjs && node --check backend/domain/insights.mjs && node --check backend/domain/schedule-ics.mjs && node --check backend/domain/decks.mjs && node --check backend/middleware/security-headers.mjs && node --check backend/middleware/request-metrics.mjs && node --check dist/engine.mjs && node --check dist/account-sync.mjs && node --check dist/progress-data.mjs && node --check worker/api.mjs && node --check worker/index.mjs && node --check dist/gamification.mjs && node --check server/start.mjs && node --check server/app.mjs && node --check server/auth.mjs && node --check server/assistant.mjs && node --check server/features.mjs && node --check server/database.mjs && node --check server/postgres.mjs && node --check server/local-pg.mjs && node --check server/config.mjs && node --check server/backup.mjs && node --check scripts/sync-frontend.mjs && node --check scripts/backup-db.mjs && node --check scripts/sqlite-to-pg.mjs && node --check scripts/docker-check.mjs && node --check server/container-start.mjs",
+    "lint": "eslint dist/*.mjs dist/modules/*.mjs scripts/*.mjs worker/*.mjs server/*.mjs backend/**/*.mjs frontend/src/**/*.mjs",
     "build": "node scripts/build.mjs",
     "db:generate": "drizzle-kit generate"
   },

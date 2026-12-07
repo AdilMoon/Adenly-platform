@@ -1,6 +1,8 @@
 import {build} from 'esbuild';
 import {readFile,readdir,mkdir,writeFile,cp} from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import {syncFrontend} from './sync-frontend.mjs';
+await syncFrontend();
 const assets={},types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
 for(const dir of ['','/modules']){
  for(const file of await readdir('dist'+dir,{withFileTypes:true}).catch(()=>[])){

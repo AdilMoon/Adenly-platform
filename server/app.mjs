@@ -1,21 +1,24 @@
 import http from 'node:http';import {readFile} from 'node:fs/promises';import path from 'node:path';import {fileURLToPath} from 'node:url';
 import {handleApi} from '../worker/api.mjs';import {createAuth} from './auth.mjs';import {createAssistant} from './assistant.mjs';import {createFeatures} from './features.mjs';
+import {sanitizeRequestHeaders,securityHeaders} from '../backend/middleware/security-headers.mjs';
+import {createRequestMetrics} from '../backend/middleware/request-metrics.mjs';
 const root=path.resolve(fileURLToPath(new URL('../dist/',import.meta.url))),types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.png':'image/png'};
-const csp="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
-export function createAdenlyServer({DB,origin}){
+export function createAdenlyServer({DB,origin,version='1.4.0'}){
  const auth=createAuth(DB,origin),assistant=createAssistant({origin,DB,getUser:r=>auth.user(r)}),features=createFeatures({DB,origin,auth}),expected=new URL(origin);if(expected.origin!==origin)throw Error('ADENLY_ORIGIN must be an origin without a path or trailing slash.');
- return http.createServer({requestTimeout:45000,headersTimeout:10000},async(req,res)=>{try{
+ const metrics=createRequestMetrics({version,getEngine:()=>DB.sqlite?'sqlite':'postgres',getAiProvider:()=>assistant.detectProvider()});
+ return http.createServer({requestTimeout:45000,headersTimeout:10000},async(req,res)=>{const started=performance.now();try{
   const url=new URL(req.url,origin);let response;
   if(url.pathname==='/healthz'&&['GET','HEAD'].includes(req.method)){
    const ready=await DB.ready();
    res.writeHead(ready?200:503,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(req.method==='HEAD'?undefined:JSON.stringify({status:ready?'ok':'unavailable'}));return;
   }
   if(req.headers.host!==expected.host){res.writeHead(421);res.end('Unexpected host');return;}
-  const headers=new Headers();for(const [name,value] of Object.entries(req.headers))if(!name.startsWith('oai-')&&value!==undefined)headers.set(name,String(value));
+  const headers=sanitizeRequestHeaders(req.headers);
   const request=new Request(url,{method:req.method,headers,...(!['GET','HEAD'].includes(req.method)?{body:req,duplex:'half'}:{})});
   const forwarded=expected.protocol==='https:'&&typeof req.headers['x-forwarded-for']==='string'?req.headers['x-forwarded-for'].split(',').at(-1)?.trim():'';
   const clientIp=forwarded||req.socket.remoteAddress||'unknown';
-  if(url.pathname.startsWith('/api/auth/'))response=await auth.handle(request,clientIp);
+  if(url.pathname==='/api/metrics'&&['GET','HEAD'].includes(req.method))response=Response.json(await metrics.snapshot(),{status:200,headers:{'Cache-Control':'no-store'}});
+  else if(url.pathname.startsWith('/api/auth/'))response=await auth.handle(request,clientIp);
   else if(url.pathname.startsWith('/api/assistant'))response=await assistant.handle(request,clientIp);
   else if(url.pathname.startsWith('/api/account/snapshots')||url.pathname==='/api/insights'||url.pathname==='/api/badge.svg'||url.pathname==='/api/daily-word'||url.pathname==='/api/vocabulary/export'||url.pathname==='/api/schedule.ics'||url.pathname==='/api/decks'||url.pathname.startsWith('/api/decks/'))response=await features.handle(request,clientIp);
   else if(url.pathname.startsWith('/api/')){
@@ -31,12 +34,13 @@ export function createAdenlyServer({DB,origin}){
     else {try{const ext=path.extname(file),cache=/\.(?:jpe?g|webp|png)$/.test(ext)?'public, max-age=86400':'no-store';response=new Response(await readFile(file),{headers:{'Content-Type':types[ext],'Cache-Control':cache}});}catch{response=new Response('Not found',{status:404});}}
    }
   }
-  const outHeaders={...Object.fromEntries(response.headers),'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Frame-Options':'DENY','Content-Security-Policy':csp};
+  const outHeaders=securityHeaders(response.headers);
+  metrics.record({isApi:url.pathname.startsWith('/api/')&&url.pathname!=='/api/metrics',status:response.status,durationMs:performance.now()-started});
   if(req.method!=='HEAD'&&response.body&&response.headers.get('content-type')?.startsWith('application/x-ndjson')){
    res.writeHead(response.status,outHeaders);
    for await(const chunk of response.body)res.write(chunk);
    res.end();return;
   }
   res.writeHead(response.status,outHeaders);res.end(req.method==='HEAD'?undefined:Buffer.from(await response.arrayBuffer()));
- }catch{if(!res.headersSent)res.writeHead(500,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end('{"error":"Временная ошибка сервера. Попробуй позже."}');}});
+ }catch{metrics.record({isApi:req.url?.startsWith('/api/'),status:500,durationMs:performance.now()-started});if(!res.headersSent)res.writeHead(500,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end('{"error":"Временная ошибка сервера. Попробуй позже."}');}});
 }
