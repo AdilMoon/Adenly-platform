@@ -7,8 +7,9 @@
 | Раздел силлабуса | Часть IV. ИИ, ценность, люди (Неделя 13) |
 | Результаты обучения | РО9 |
 | Word-версия (.docx) | [`LZ-13_PM_ассистент_и_верификация.docx`](./LZ-13_PM_ассистент_и_верификация.docx) |
+| Артефакты в этой папке | [`pm_prompt_policy.md`](./artifacts/pm_prompt_policy.md) · [`pm_report.json`](./artifacts/pm_report.json) · [`verification_log.json`](./artifacts/verification_log.json) |
 | HTML-отчёт | [`docs/LZ-13.html`](../../docs/LZ-13.html) |
-| Связанные файлы | `scripts/pm_assistant.py`, `.github/workflows/pm-report.yml`, `data/pm_report.json`, `data/verification_log.json`, `docs/LZ-13.html` |
+| Связанные файлы в корне | `scripts/pm_assistant.py`, `.github/workflows/pm-report.yml`, `data/pm_report.json`, `data/verification_log.json`, `docs/LZ-13.html` |
 
 > **Цель:** Автоматизировать подготовку статуса, сохранив проверяемость фактов и ответственность команды.
 

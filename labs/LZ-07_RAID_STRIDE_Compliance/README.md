@@ -7,8 +7,9 @@
 | Раздел силлабуса | Часть II. Планирование, оценка, риски, деньги (Неделя 7) |
 | Результаты обучения | РО5 |
 | Word-версия (.docx) | [`LZ-07_RAID_STRIDE_соответствие.docx`](./LZ-07_RAID_STRIDE_соответствие.docx) |
+| Артефакты в этой папке | [`raid_risks.csv`](./artifacts/raid_risks.csv) · [`security_checks.txt`](./artifacts/security_checks.txt) · [`stride_threat_model.md`](./artifacts/stride_threat_model.md) |
 | HTML-отчёт | [`docs/LZ-07.html`](../../docs/LZ-07.html) |
-| Связанные файлы | `data/risks.json`, `data/raid_risks.csv`, `docs/security-checks.txt`, `docs/LZ-07.html` |
+| Связанные файлы в корне | `data/risks.json`, `data/raid_risks.csv`, `docs/security-checks.txt`, `docs/LZ-07.html` |
 
 > **Цель:** Превратить неопределённость и угрозы в наблюдаемые условия и конкретные меры.
 

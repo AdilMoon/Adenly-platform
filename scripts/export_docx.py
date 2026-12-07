@@ -1,14 +1,16 @@
 """Generate detailed Word (.docx) and GitHub Markdown files for all 15 labs."""
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_esc
+import csv
 import json
 import re
+import shutil
 import struct
 import sys
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lab_details import LAB_EXTRA_BLOCKS  # noqa: E402
+from lab_details import LAB_EXTRA_BLOCKS, TEAM_MEMBERS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 LABS_DIR = ROOT / 'labs'
@@ -487,12 +489,202 @@ def md_cell(val):
     return str(val or '').replace('|', '\\|').replace('\n', '<br>')
 
 
-def render_lab_markdown(lab, all_labs):
+def write_csv_file(path, headers, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('w', encoding='utf-8-sig', newline='') as fh:
+        w = csv.writer(fh)
+        w.writerow(headers)
+        w.writerows(rows)
+
+
+def copy_artifact(src_rel, dst_path):
+    src = ROOT / src_rel
+    if src.is_file():
+        dst_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst_path)
+        return True
+    return False
+
+
+def sync_lab_artifacts(lab_dir, num, lab):
+    """Populate self-contained artifacts/ inside each lab folder and return relative links."""
+    art_dir = lab_dir / 'artifacts'
+    if art_dir.exists():
+        shutil.rmtree(art_dir)
+    art_dir.mkdir(parents=True, exist_ok=True)
+
+    finance = json.loads((ROOT / 'data' / 'finance.json').read_text(encoding='utf-8'))
+
+    if num == 1:
+        copy_artifact('data/vacancies.csv', art_dir / 'vacancies.csv')
+        copy_artifact('data/vacancy_frequency.csv', art_dir / 'vacancy_frequency.csv')
+    elif num == 2:
+        adr1 = (ROOT / 'docs' / 'ADR-001.txt').read_text(encoding='utf-8').strip()
+        adr2 = (ROOT / 'docs' / 'ADR-002.txt').read_text(encoding='utf-8').strip()
+        (art_dir / 'ADR-001_Delivery_Model.md').write_text(
+            '# ADR-001: Выбор адаптивно-гибридной модели поставки Adenly\n\n'
+            f'{adr1}\n\n'
+            '- В рабочей архитектуре репозитория (`server/`, `dist/`, `labs/`) реализована поэтапная итеративная поставка до версии Adenly 1.2.\n',
+            encoding='utf-8',
+        )
+        (art_dir / 'ADR-002_Storage_Architecture.md').write_text(
+            '# ADR-002: Эволюция хранения данных от localStorage к PostgreSQL 17 и SQLite\n\n'
+            f'{adr2}\n\n'
+            '## Инженерный срез Adenly 1.2\n'
+            '- Гостевой режим продолжает работать автономно в `localStorage` с валидируемым JSON экспортом/импортом.\n'
+            '- Облачные профили используют PostgreSQL 17 / SQLite (`db/schema.ts`, `drizzle/`), scrypt-авторизацию и оптимистическую блокировку версий (`409`).\n',
+            encoding='utf-8',
+        )
+    elif num == 3:
+        copy_artifact('notebooks/financial_model.ipynb', art_dir / 'financial_model.ipynb')
+        copy_artifact('data/finance.json', art_dir / 'finance.json')
+        write_csv_file(
+            art_dir / 'tco_sensitivity.csv',
+            ['Сценарий', 'TCO_3_года_KZT', 'Выгоды_3_года_KZT', 'ROI_%'],
+            [[r['scenario'], r['tco'], r['benefit'], r['roi_percent']] for r in finance['sensitivity']],
+        )
+    elif num == 4:
+        copy_artifact('data/backlog.csv', art_dir / 'backlog.csv')
+        copy_artifact('data/nfr.csv', art_dir / 'nfr.csv')
+        (art_dir / 'story_map.md').write_text(
+            '# Story Map (ЛЗ 04)\n\n```mermaid\nflowchart LR\n'
+            '  MVP["MVP: Курс, Урок, SRS, Экспорт JSON, Облако"] --> R2["R2: Аудирование 0.6x, Спикинг, Блиц, PostgreSQL, ИИ-тьютор"]\n'
+            '  R2 --> R3["R3: Слово дня, SVG-карточка, Подборки слов, Heatmap 84d, 3D-карточки"]\n```\n',
+            encoding='utf-8',
+        )
+    elif num == 5:
+        (art_dir / 'wbs_and_dependencies.md').write_text(
+            '# WBS, зависимости и Capacity 4 участников (ЛЗ 05)\n\n```mermaid\nflowchart TB\n'
+            '  ROOT["1.0 Платформа Adenly"] --> M["1.1 Инициация и Устав"]\n'
+            '  ROOT --> CORE["2.0 Ядро продукта (6 курсов, Auth, PostgreSQL, ИИ)"]\n'
+            '  ROOT --> REL["3.0 Качество, CI/CD, 15 ЛЗ и Защита"]\n```\n\n'
+            '- Номинальный бюджет: `4 × 6 ч × 15 нед = 360 ч`.\n'
+            '- Чистая доступная capacity после 20% буфера и 15% техдолга: `245 ч`.\n',
+            encoding='utf-8',
+        )
+    elif num == 6:
+        copy_artifact('notebooks/monte_carlo.ipynb', art_dir / 'monte_carlo.ipynb')
+        copy_artifact('data/forecast.png', art_dir / 'forecast.png')
+        copy_artifact('data/forecast.json', art_dir / 'forecast.json')
+        copy_artifact('data/poker_template.csv', art_dir / 'poker_template.csv')
+    elif num == 7:
+        copy_artifact('data/raid_risks.csv', art_dir / 'raid_risks.csv')
+        copy_artifact('docs/security-checks.txt', art_dir / 'security_checks.txt')
+        (art_dir / 'stride_threat_model.md').write_text(
+            '# STRIDE: Модель угроз (ЛЗ 07)\n\n```mermaid\nflowchart LR\n'
+            '  Browser["Браузер (CSP + esc)"] -->|"HTTPS / Origin check"| Auth["server/auth.mjs (scrypt + rate limit)"]\n'
+            '  Auth --> DB["PostgreSQL 17 / SQLite (audit log + 409 revision)"]\n'
+            '  Browser -->|"8 KB limit + prompt guard"| AI["server/assistant.mjs (локальная Ollama qwen3:4b)"]\n```\n',
+            encoding='utf-8',
+        )
+    elif num == 8:
+        write_csv_file(
+            art_dir / 'monthly_budget_12m.csv',
+            ['Месяц', 'MAU', 'Разработка_KZT', 'Инфра_KZT', 'Поддержка_KZT', 'Контент_KZT', 'Переменные_KZT', 'Расход_KZT', 'Выручка_KZT', 'Баланс_KZT'],
+            [[m['month'], m['mau'], m['development'], m['infra'], m['support'], m['content'], m['variable_cost'], m['expense'], m['revenue'], m['balance']] for m in finance['monthly_budget']],
+        )
+        (art_dir / 'sow_and_slo.md').write_text(
+            '# SoW, SLO/SLA и юнит-экономика (ЛЗ 08)\n\n'
+            '- Постоянный OPEX после разработки: `65 000 KZT/мес`.\n'
+            '- Точка безубыточности: `163 MAU` (при маржинальном вкладе `400 KZT/MAU`).\n'
+            '- Цели SLO: `99.5%` доступность уроков (`p95 < 400 мс`), `99.9%` сохранность прогресса.\n',
+            encoding='utf-8',
+        )
+    elif num == 9:
+        copy_artifact('data/sprint_events_template.csv', art_dir / 'sprint_events_template.csv')
+        copy_artifact('data/transitions_template.csv', art_dir / 'transitions_template.csv')
+        (art_dir / 'kanban_policies_and_retro.md').write_text(
+            '# Политики потока Kanban, DoR/DoD и ретроспектива (ЛЗ 09)\n\n'
+            '- Лимиты WIP: `In Progress <= 3`, `Review <= 2`.\n'
+            '- Скрипт выгрузки и расчёта метрик потока: `scripts/project_metrics.py`.\n'
+            '- Честный статус: фактические события 2 живых спринтов заполняются командой в CSV-шаблонах.\n',
+            encoding='utf-8',
+        )
+    elif num == 10:
+        copy_artifact('data/ci_evidence.json', art_dir / 'ci_evidence.json')
+        (art_dir / 'release_and_rollback_checklist.md').write_text(
+            '# Чек-лист релиза, ветки main и Rollback (ЛЗ 10)\n\n'
+            '- Обязательные проверки до слияния: `npm run check`, `npm run lint`, `npm run build`, `npm test` (74/74), `python scripts/selfcheck.py`.\n'
+            '- Защита `main` в GitHub: требуется PR и прохождение `.github/workflows/ci.yml`.\n'
+            '- Откат БД и контейнера: восстановление через `scripts/backup-db.mjs` с целевым RTO <= 15 минут.\n',
+            encoding='utf-8',
+        )
+    elif num == 11:
+        uat = json.loads((ROOT / 'data' / 'uat.json').read_text(encoding='utf-8'))
+        write_csv_file(art_dir / 'uat_scenarios.csv', ['ID', 'Сценарий', 'Критерий_прохождения', 'Текущий_статус'], uat)
+        (art_dir / 'postmortem_and_runbook.md').write_text(
+            '# Безвинный Postmortem и Runbook (ЛЗ 11)\n\n'
+            '- Мониторинг демо-стенда: `compose.monitoring.yml` (Uptime Kuma) + `/healthz`.\n'
+            '- Три конкретных системных действия после инцидента без поиска виноватого зафиксированы в `LZ-11`.\n',
+            encoding='utf-8',
+        )
+    elif num == 12:
+        eval_res = json.loads((ROOT / 'data' / 'eval_baseline_results.json').read_text(encoding='utf-8'))
+        write_csv_file(
+            art_dir / 'eval_set_30.csv',
+            ['ID', 'Фраза', 'Эталон', 'Категория', 'Baseline_предсказание', 'Верно'],
+            [[r['id'], r['input'], ' / '.join(r['accepted']), r['category'], r['prediction'], r['correct']] for r in eval_res['rows']],
+        )
+        adr3 = (ROOT / 'docs' / 'ADR-003.txt').read_text(encoding='utf-8').strip()
+        (art_dir / 'ADR-003_AI_Tutor_Governance.md').write_text(
+            '# ADR-003: Управление рисками и включение ИИ-тьютора (NIST AI RMF)\n\n'
+            f'{adr3}\n\n'
+            '## Инженерный срез Adenly 1.2\n'
+            '- Подключён потоковый ИИ-тьютор (`server/assistant.mjs`) с изоляцией `message.thinking` у Ollama `qwen3:4b` и обязательным offline-fallback.\n',
+            encoding='utf-8',
+        )
+    elif num == 13:
+        copy_artifact('data/pm_report.json', art_dir / 'pm_report.json')
+        copy_artifact('data/verification_log.json', art_dir / 'verification_log.json')
+        (art_dir / 'pm_prompt_policy.md').write_text(
+            '# Регламент промпта и запрещённых данных PM-ассистента (ЛЗ 13)\n\n'
+            '- Генератор отчёта: `scripts/pm_assistant.py` + `.github/workflows/pm-report.yml`.\n'
+            '- Запрещено передавать во внешние LLM: пароли, токены, email, `.env`, неопубликованный код.\n'
+            '- Любая цифра и ссылка перепроверяются вручную по `verification_log.json`.\n',
+            encoding='utf-8',
+        )
+    elif num == 14:
+        wsjf = json.loads((ROOT / 'data' / 'wsjf.json').read_text(encoding='utf-8'))
+        write_csv_file(
+            art_dir / 'wsjf_prioritization.csv',
+            ['Инициатива', 'Ценность', 'Срочность', 'Снижение_риска', 'Размер', 'WSJF', 'Основание'],
+            [[r['initiative'], r['business'], r['urgency'], r['risk_reduction'], r['size'], r['wsjf'], r['basis']] for r in wsjf],
+        )
+        copy_artifact('notebooks/dashboard.ipynb', art_dir / 'dashboard.ipynb')
+        (art_dir / 'executive_one_pager.md').write_text(
+            '# Одностраничный статус-отчёт (RAG) и эскалация на 4 недели (ЛЗ 14)\n\n'
+            '- Топ-3 инициативы по WSJF: 1) Резервная копия (8.0), 2) Первый интерактивный урок (6.8), 3) Проверка контента (5.8).\n'
+            '- Варианты эскалации при срыве на 4 недели (A: срез скоупа в срок, B: +4 нед / +260 тыс. KZT, C: аутстафф +420 тыс. KZT) — см. таблицу в `README.md`.\n',
+            encoding='utf-8',
+        )
+    elif num == 15:
+        copy_artifact('docs/portfolio.html', art_dir / 'portfolio.html')
+        copy_artifact('docs/defense.html', art_dir / 'defense.html')
+        resumes_dir = art_dir / 'resumes'
+        resumes_dir.mkdir(parents=True, exist_ok=True)
+        for name, role in TEAM_MEMBERS:
+            fname = name.replace(' ', '_') + '.md'
+            (resumes_dir / fname).write_text(
+                f'# {name}\n\n'
+                f'- **Роль в команде Adenly:** {role}\n'
+                '- **Целевая позиция:** Junior Project Manager / Project Coordinator / Delivery Coordinator\n'
+                '- **Учебный проект:** Платформа языковой практики Adenly 1.2 (Node.js, PostgreSQL 17, Docker, ИИ-тьютор, 15 ЛЗ)\n'
+                '- **Личные контакты, образование, уровни языков (kk/ru/en):** заполнить владельцем перед откликом\n\n'
+                '> **Честный статус черновика:** Контакты, реальный коммерческий опыт и личные подтверждённые достижения заполняются и заверяются самим участником.\n',
+                encoding='utf-8',
+            )
+
+    files = sorted(p for p in art_dir.rglob('*') if p.is_file())
+    return [f'./artifacts/{p.relative_to(art_dir).as_posix()}' for p in files]
+
+
+def render_lab_markdown(lab, all_labs, artifact_links=()):
     num = int(lab['number'])
     spec = LAB_SPECS[num]
     prev_link = f"[← ЛЗ {num - 1:02d}](../{LAB_SPECS[num - 1]['dir']}/README.md)" if num > 1 else 'Начало курса'
     next_link = f"[ЛЗ {num + 1:02d} →](../{LAB_SPECS[num + 1]['dir']}/README.md)" if num < 15 else 'Финал курса'
     nav = f"{prev_link} | [Все 15 ЛЗ](../README.md) | [Архитектура репозитория](../../ARCHITECTURE.md) | {next_link}"
+    local_art_links = ' · '.join(f"[`{Path(a).name}`]({a})" for a in artifact_links) or '—'
 
     out = [
         f"# ЛЗ {num:02d}. {lab['title']}",
@@ -504,8 +696,9 @@ def render_lab_markdown(lab, all_labs):
         f"| Раздел силлабуса | {spec['part']} ({spec['week']}) |",
         f"| Результаты обучения | {spec['ro']} |",
         f"| Word-версия (.docx) | [`{spec['docx']}`](./{spec['docx']}) |",
+        f"| Артефакты в этой папке | {local_art_links} |",
         f"| HTML-отчёт | [`docs/LZ-{num:02d}.html`](../../docs/LZ-{num:02d}.html) |",
-        f"| Связанные файлы | {', '.join(f'`{p}`' for p in spec['files'])} |",
+        f"| Связанные файлы в корне | {', '.join(f'`{p}`' for p in spec['files'])} |",
         '',
         f"> **Цель:** {lab['goal']}",
         '',
@@ -534,7 +727,9 @@ def render_lab_markdown(lab, all_labs):
                 out.append('| ' + ' | '.join(md_cell(r[i] if i < len(r) else '') for i in range(len(headers))) + ' |')
             out.append('')
         elif btype == 'image':
-            out += [f"![{b.get('caption', '')}](../../{b['path']})", '']
+            local_img = './artifacts/' + Path(b['path']).name
+            img_ref = local_img if local_img in artifact_links else f"../../{b['path']}"
+            out += [f"![{b.get('caption', '')}]({img_ref})", '']
             if b.get('caption'):
                 out += [f"*{b['caption']}*", '']
 
@@ -554,33 +749,42 @@ def render_labs_index(labs):
         '',
         '[← Главный README](../README.md) | [Архитектура репозитория](../ARCHITECTURE.md) | [Скачать единый Word-пакет ЛЗ 1–15](./Adenly_Полный_пакет_ЛЗ_1-15.docx)',
         '',
-        'Каждое лабораторное занятие расположено в отдельной именованной папке `labs/LZ-XX_.../` и содержит **готовый документ Microsoft Word (`.docx`)** и **страницу `README.md` для чтения прямо на GitHub**, а также прямые ссылки на исходные расчётные файлы (`data/`, `notebooks/`, `scripts/`, `docs/`, `server/`).',
+        'Каждое лабораторное занятие хранится как **самодостаточная папка** `labs/LZ-XX_.../` со своей страницей `README.md`, документом Word (`.docx`) и вложенной папкой `artifacts/` (CSV-таблицы, ноутбуки `.ipynb`, графики, схемы Mermaid, ADR, резюме).',
+        '',
+        '```text',
+        'labs/',
+        '├── README.md                              # этот каталог 15 ЛЗ',
+        '├── Adenly_Полный_пакет_ЛЗ_1-15.docx        # единый Word-файл всех 15 работ',
+        '└── LZ-01_... / ... / LZ-15_.../',
+        '    ├── README.md                            # отчёт и ссылки для чтения прямо на GitHub',
+        '    ├── LZ-XX_....docx                       # готовый документ Microsoft Word',
+        '    └── artifacts/                           # данные, схемы, CSV, ноутбуки, резюме',
+        '```',
         '',
     ]
     for part in parts_order:
         lines += [
             f'## {part}',
             '',
-            '| Неделя | Лабораторная работа | РО | Word (.docx) | GitHub README | Ключевые артефакты |',
-            '| --- | --- | --- | --- | --- | --- |',
+            '| Неделя | Лабораторная работа | РО | Word (.docx) | GitHub папка & артефакты |',
+            '| --- | --- | --- | --- | --- |',
         ]
         for lab in labs:
             num = int(lab['number'])
             spec = LAB_SPECS[num]
             if spec['part'] != part:
                 continue
-            files_col = ', '.join(f'`{f}`' for f in spec['files'][:3])
             lines.append(
                 f"| {spec['week']} | **ЛЗ {num:02d}. {lab['title']}** | {spec['ro']} | "
                 f"[`{spec['docx']}`](./{spec['dir']}/{spec['docx']}) | "
-                f"[Открыть](./{spec['dir']}/README.md) | {files_col} |"
+                f"[`{spec['dir']}/`](./{spec['dir']}/README.md) · [`artifacts/`](./{spec['dir']}/artifacts) |"
             )
         lines.append('')
 
     lines += [
-        '## Сборка и обновление Word-файлов',
+        '## Сборка и обновление Word-файлов и папок ЛЗ',
         '',
-        'Все `.docx` файлы и `README.md` папок `labs/` генерируются без внешних зависимостей стандартной библиотекой Python из `data/labs.json`:',
+        'Все 16 `.docx` файлов, `README.md` и папки `artifacts/` пересобираются из `data/` и `scripts/lab_details.py` одной командой:',
         '',
         '```sh',
         'python scripts/export_docx.py',
@@ -594,19 +798,21 @@ def main():
     labs = json.loads((ROOT / 'data' / 'labs.json').read_text(encoding='utf-8'))
     LABS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Individual .docx + README.md per lab
+    # Individual .docx + README.md + self-contained artifacts/ per lab
     for lab in labs:
         num = int(lab['number'])
         spec = LAB_SPECS[num]
         lab_dir = LABS_DIR / spec['dir']
         lab_dir.mkdir(parents=True, exist_ok=True)
 
+        artifact_links = sync_lab_artifacts(lab_dir, num, lab)
+
         doc = DocxBuilder()
         doc.paragraph('Adenly · Курс «Управление ИТ-проектами» (2026/2027)', bold=True, color='6E668A', size_half=18, after=40)
         append_lab_to_doc(doc, lab, heading_style='Title')
         doc.write(lab_dir / spec['docx'])
 
-        (lab_dir / 'README.md').write_text(render_lab_markdown(lab, labs), encoding='utf-8')
+        (lab_dir / 'README.md').write_text(render_lab_markdown(lab, labs, artifact_links), encoding='utf-8')
 
     # Combined portfolio .docx
     bundle = DocxBuilder()

@@ -7,8 +7,9 @@
 | Раздел силлабуса | Часть II. Планирование, оценка, риски, деньги (Неделя 6) |
 | Результаты обучения | РО4 |
 | Word-версия (.docx) | [`LZ-06_Прогноз_Монте-Карло.docx`](./LZ-06_Прогноз_Монте-Карло.docx) |
+| Артефакты в этой папке | [`forecast.json`](./artifacts/forecast.json) · [`forecast.png`](./artifacts/forecast.png) · [`monte_carlo.ipynb`](./artifacts/monte_carlo.ipynb) · [`poker_template.csv`](./artifacts/poker_template.csv) |
 | HTML-отчёт | [`docs/LZ-06.html`](../../docs/LZ-06.html) |
-| Связанные файлы | `data/forecast.json`, `data/forecast.png`, `data/reference_issues.json`, `data/poker_template.csv`, `notebooks/monte_carlo.ipynb`, `docs/LZ-06.html` |
+| Связанные файлы в корне | `data/forecast.json`, `data/forecast.png`, `data/reference_issues.json`, `data/poker_template.csv`, `notebooks/monte_carlo.ipynb`, `docs/LZ-06.html` |
 
 > **Цель:** Выполнить воспроизводимую симуляцию и показать границы её применения к Adenly.
 
@@ -31,7 +32,7 @@
 | P85 | 8 | 2027-02-01 |
 | P95 | 11 | 2027-02-22 |
 
-![Гистограмма и кумулятивная вероятность. Результаты вычислены скриптом, исходная выборка ограничена.](../../data/forecast.png)
+![Гистограмма и кумулятивная вероятность. Результаты вычислены скриптом, исходная выборка ограничена.](./artifacts/forecast.png)
 
 *Гистограмма и кумулятивная вероятность. Результаты вычислены скриптом, исходная выборка ограничена.*
 

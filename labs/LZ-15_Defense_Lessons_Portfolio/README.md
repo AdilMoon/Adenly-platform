@@ -7,8 +7,9 @@
 | Раздел силлабуса | Часть IV. ИИ, ценность, люди (Неделя 15) |
 | Результаты обучения | РО1–РО10 |
 | Word-версия (.docx) | [`LZ-15_Защита_уроки_резюме.docx`](./LZ-15_Защита_уроки_резюме.docx) |
+| Артефакты в этой папке | [`defense.html`](./artifacts/defense.html) · [`portfolio.html`](./artifacts/portfolio.html) · [`Ашимбай_Кайсар.md`](./artifacts/resumes/Ашимбай_Кайсар.md) · [`Байгул_Шынгыс.md`](./artifacts/resumes/Байгул_Шынгыс.md) · [`Есеркенов_Абдулазиз.md`](./artifacts/resumes/Есеркенов_Абдулазиз.md) · [`Жайрбек_Арнур.md`](./artifacts/resumes/Жайрбек_Арнур.md) |
 | HTML-отчёт | [`docs/LZ-15.html`](../../docs/LZ-15.html) |
-| Связанные файлы | `docs/defense.html`, `docs/portfolio.html`, `labs/Adenly_Полный_пакет_ЛЗ_1-15.docx`, `ARCHITECTURE.md`, `docs/LZ-15.html` |
+| Связанные файлы в корне | `docs/defense.html`, `docs/portfolio.html`, `labs/Adenly_Полный_пакет_ЛЗ_1-15.docx`, `ARCHITECTURE.md`, `docs/LZ-15.html` |
 
 > **Цель:** Представить фактический инкремент и портфолио без присвоения неподтверждённых результатов.
 

@@ -7,8 +7,9 @@
 | Раздел силлабуса | Часть II. Планирование, оценка, риски, деньги (Неделя 8) |
 | Результаты обучения | РО6 |
 | Word-версия (.docx) | [`LZ-08_SoW_SLO_бюджет_FinOps.docx`](./LZ-08_SoW_SLO_бюджет_FinOps.docx) |
+| Артефакты в этой папке | [`monthly_budget_12m.csv`](./artifacts/monthly_budget_12m.csv) · [`sow_and_slo.md`](./artifacts/sow_and_slo.md) |
 | HTML-отчёт | [`docs/LZ-08.html`](../../docs/LZ-08.html) |
-| Связанные файлы | `data/finance.json`, `notebooks/financial_model.ipynb`, `docs/LZ-08.html` |
+| Связанные файлы в корне | `data/finance.json`, `notebooks/financial_model.ipynb`, `docs/LZ-08.html` |
 
 > **Цель:** Определить результаты и приёмку, а затем проверить стоимость обслуживания пользователя.
 

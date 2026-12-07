@@ -7,8 +7,9 @@
 | Раздел силлабуса | Часть III. Поставка, инженерная эффективность, качество (Неделя 11) |
 | Результаты обучения | РО5, РО7 |
 | Word-версия (.docx) | [`LZ-11_Тестирование_UAT_Postmortem_Runbook.docx`](./LZ-11_Тестирование_UAT_Postmortem_Runbook.docx) |
+| Артефакты в этой папке | [`postmortem_and_runbook.md`](./artifacts/postmortem_and_runbook.md) · [`uat_scenarios.csv`](./artifacts/uat_scenarios.csv) |
 | HTML-отчёт | [`docs/LZ-11.html`](../../docs/LZ-11.html) |
-| Связанные файлы | `data/uat.json`, `compose.monitoring.yml`, `scripts/*.test.mjs`, `docs/LZ-11.html` |
+| Связанные файлы в корне | `data/uat.json`, `compose.monitoring.yml`, `scripts/*.test.mjs`, `docs/LZ-11.html` |
 
 > **Цель:** Показать проверяемую готовность инкремента и порядок реакции на сбой.
 

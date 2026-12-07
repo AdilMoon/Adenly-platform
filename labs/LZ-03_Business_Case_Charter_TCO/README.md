@@ -7,8 +7,9 @@
 | Раздел силлабуса | Часть I. Контекст и инициация (Неделя 3) |
 | Результаты обучения | РО2 |
 | Word-версия (.docx) | [`LZ-03_Бизнес-кейс_устав_TCO.docx`](./LZ-03_Бизнес-кейс_устав_TCO.docx) |
+| Артефакты в этой папке | [`finance.json`](./artifacts/finance.json) · [`financial_model.ipynb`](./artifacts/financial_model.ipynb) · [`tco_sensitivity.csv`](./artifacts/tco_sensitivity.csv) |
 | HTML-отчёт | [`docs/LZ-03.html`](../../docs/LZ-03.html) |
-| Связанные файлы | `data/finance.json`, `notebooks/financial_model.ipynb`, `docs/LZ-03.html` |
+| Связанные файлы в корне | `data/finance.json`, `notebooks/financial_model.ipynb`, `docs/LZ-03.html` |
 
 > **Цель:** Проверить экономическую состоятельность Adenly и отделить учебный прототип от коммерческого продукта.
 

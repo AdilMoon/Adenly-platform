@@ -1,0 +1,16 @@
+[
+  {
+    "artifact": "pm_report.json",
+    "check": "Сверка количества историй и implemented IDs с backlog.json",
+    "status": "Автоматическая сверка предусмотрена, ручной командный просмотр не проведён",
+    "errors": null,
+    "human_minutes": null
+  },
+  {
+    "artifact": "eval_baseline_results.json",
+    "check": "Точный перевод по 30 authored gold ответам",
+    "status": "Выполняется скриптом; не является оценкой LLM",
+    "errors": null,
+    "human_minutes": null
+  }
+]

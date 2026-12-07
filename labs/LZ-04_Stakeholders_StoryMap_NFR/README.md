@@ -7,8 +7,9 @@
 | Раздел силлабуса | Часть I. Контекст и инициация (Неделя 4) |
 | Результаты обучения | РО3 |
 | Word-версия (.docx) | [`LZ-04_Стейкхолдеры_StoryMap_НФТ.docx`](./LZ-04_Стейкхолдеры_StoryMap_НФТ.docx) |
+| Артефакты в этой папке | [`backlog.csv`](./artifacts/backlog.csv) · [`nfr.csv`](./artifacts/nfr.csv) · [`story_map.md`](./artifacts/story_map.md) |
 | HTML-отчёт | [`docs/LZ-04.html`](../../docs/LZ-04.html) |
-| Связанные файлы | `data/backlog.json`, `data/backlog.csv`, `data/nfr.json`, `data/nfr.csv`, `docs/LZ-04.html` |
+| Связанные файлы в корне | `data/backlog.json`, `data/backlog.csv`, `data/nfr.json`, `data/nfr.csv`, `docs/LZ-04.html` |
 
 > **Цель:** Согласовать пользовательский путь и проверяемый объём первой версии.
 

@@ -7,8 +7,9 @@
 | Раздел силлабуса | Часть IV. ИИ, ценность, люди (Неделя 14) |
 | Результаты обучения | РО10 |
 | Word-версия (.docx) | [`LZ-14_WSJF_дашборд_статус.docx`](./LZ-14_WSJF_дашборд_статус.docx) |
+| Артефакты в этой папке | [`dashboard.ipynb`](./artifacts/dashboard.ipynb) · [`executive_one_pager.md`](./artifacts/executive_one_pager.md) · [`wsjf_prioritization.csv`](./artifacts/wsjf_prioritization.csv) |
 | HTML-отчёт | [`docs/LZ-14.html`](../../docs/LZ-14.html) |
-| Связанные файлы | `data/wsjf.json`, `docs/dashboard.html`, `notebooks/dashboard.ipynb`, `docs/LZ-14.html` |
+| Связанные файлы в корне | `data/wsjf.json`, `docs/dashboard.html`, `notebooks/dashboard.ipynb`, `docs/LZ-14.html` |
 
 > **Цель:** Сделать приоритеты и плохие новости понятными через последствия по объёму, срокам и деньгам.
 

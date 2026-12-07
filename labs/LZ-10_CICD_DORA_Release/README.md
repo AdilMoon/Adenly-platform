@@ -7,8 +7,9 @@
 | Раздел силлабуса | Часть III. Поставка, инженерная эффективность, качество (Неделя 10) |
 | Результаты обучения | РО7 |
 | Word-версия (.docx) | [`LZ-10_CICD_DORA_релиз.docx`](./LZ-10_CICD_DORA_релиз.docx) |
+| Артефакты в этой папке | [`ci_evidence.json`](./artifacts/ci_evidence.json) · [`release_and_rollback_checklist.md`](./artifacts/release_and_rollback_checklist.md) |
 | HTML-отчёт | [`docs/LZ-10.html`](../../docs/LZ-10.html) |
-| Связанные файлы | `.github/workflows/ci.yml`, `data/ci_evidence.json`, `data/project_metrics.py`, `scripts/project_metrics.py`, `docs/LZ-10.html` |
+| Связанные файлы в корне | `.github/workflows/ci.yml`, `data/ci_evidence.json`, `data/project_metrics.py`, `scripts/project_metrics.py`, `docs/LZ-10.html` |
 
 > **Цель:** Обеспечить проверяемый выпуск и измерять доставку по реальным производственным событиям.
 

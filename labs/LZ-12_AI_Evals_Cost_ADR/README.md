@@ -7,8 +7,9 @@
 | Раздел силлабуса | Часть IV. ИИ, ценность, люди (Неделя 12) |
 | Результаты обучения | РО8 |
 | Word-версия (.docx) | [`LZ-12_ИИ_функция_evals_стоимость_ADR.docx`](./LZ-12_ИИ_функция_evals_стоимость_ADR.docx) |
+| Артефакты в этой папке | [`ADR-003_AI_Tutor_Governance.md`](./artifacts/ADR-003_AI_Tutor_Governance.md) · [`eval_set_30.csv`](./artifacts/eval_set_30.csv) |
 | HTML-отчёт | [`docs/LZ-12.html`](../../docs/LZ-12.html) |
-| Связанные файлы | `data/eval_set.json`, `data/eval_baseline_results.json`, `scripts/evaluate.py`, `scripts/prompt_tokens.py`, `docs/ADR-003.txt`, `server/assistant.mjs`, `docs/LZ-12.html` |
+| Связанные файлы в корне | `data/eval_set.json`, `data/eval_baseline_results.json`, `scripts/evaluate.py`, `scripts/prompt_tokens.py`, `docs/ADR-003.txt`, `server/assistant.mjs`, `docs/LZ-12.html` |
 
 > **Цель:** Решить, нужен ли разговорный/переводной ИИ-помощник до появления подтверждённой ценности.
 

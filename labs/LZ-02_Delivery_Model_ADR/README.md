@@ -7,8 +7,9 @@
 | Раздел силлабуса | Часть I. Контекст и инициация (Неделя 2) |
 | Результаты обучения | РО1 |
 | Word-версия (.docx) | [`LZ-02_Модель_поставки_и_ADR.docx`](./LZ-02_Модель_поставки_и_ADR.docx) |
+| Артефакты в этой папке | [`ADR-001_Delivery_Model.md`](./artifacts/ADR-001_Delivery_Model.md) · [`ADR-002_Storage_Architecture.md`](./artifacts/ADR-002_Storage_Architecture.md) |
 | HTML-отчёт | [`docs/LZ-02.html`](../../docs/LZ-02.html) |
-| Связанные файлы | `docs/ADR-001.txt`, `docs/ADR-002.txt`, `docs/LZ-02.html`, `server/`, `dist/` |
+| Связанные файлы в корне | `docs/ADR-001.txt`, `docs/ADR-002.txt`, `docs/LZ-02.html`, `server/`, `dist/` |
 
 > **Цель:** Обосновать модель управления и подготовить воспроизводимый процесс совместной работы.
 

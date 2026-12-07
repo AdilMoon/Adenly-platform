@@ -9,9 +9,45 @@
 ## Навигация по архитектуре и 15 лабораторным (Word + GitHub)
 
 - **Архитектура репозитория (что где лежит и как связано):** [`ARCHITECTURE.md`](ARCHITECTURE.md)
-- **Каталог всех 15 лабораторных занятий (GitHub Markdown + Word `.docx`):** [`labs/README.md`](labs/README.md)
+- **Каталог всех 15 лабораторных занятий:** [`labs/README.md`](labs/README.md)
 - **Единый Word-пакет всех 15 ЛЗ:** [`labs/Adenly_Полный_пакет_ЛЗ_1-15.docx`](labs/Adenly_Полный_пакет_ЛЗ_1-15.docx)
-- **Перегенерация `.docx` из `data/labs.json`:** `python scripts/export_docx.py`
+- **Перегенерация папок `labs/` и Word-файлов:** `python scripts/export_docx.py`
+
+```text
+Adenly-platform/
+├── ARCHITECTURE.md                 # Карта слоёв, зависимостей и ЛЗ
+├── server/                         # Node.js HTTP-сервер, Auth (scrypt), PostgreSQL/SQLite, ИИ-тьютор (Ollama/fallback)
+├── dist/                           # Фронтенд SPA: уроки, 3D-карточки, Слово дня, SVG, тепловая карта 84д, Web Audio
+├── worker/                         # Общий API-адаптер и сборка для Cloudflare/Sites
+├── db/ и drizzle/                  # Схема Drizzle и SQL-миграции SQLite + PostgreSQL 17
+├── labs/                           # Все 15 ЛЗ: отдельная самодостаточная папка на каждую работу + Word (.docx)
+│   ├── LZ-01_Market_and_Case/      #   README.md + LZ-01.docx + artifacts/ (CSV, диаграммы, ADR, .ipynb, резюме)
+│   ├── ...                         #   LZ-02 .. LZ-14
+│   └── LZ-15_Defense_Lessons_Portfolio/
+├── data/, notebooks/, docs/        # Канонические JSON/CSV, 3 Jupyter-ноутбука, HTML-отчёты и ADR-логи
+├── scripts/                        # 74 автотеста, selfcheck.py, DORA, evals, PM-ассистент и export_docx.py
+└── .github/                        # CI/CD (ci.yml, pm-report.yml), ISSUE_TEMPLATE/, PR-шаблон, CODEOWNERS
+```
+
+### Быстрый переход по 15 папкам лабораторных работ
+
+| Неделя / ЛЗ | Тема | Папка GitHub + артефакты | Word (.docx) |
+| --- | --- | --- | --- |
+| **ЛЗ 01** | Рынок труда, компетенции и кейс Knight Capital | [`LZ-01_Market_and_Case/`](labs/LZ-01_Market_and_Case/README.md) | [`.docx`](labs/LZ-01_Market_and_Case/LZ-01_Рынок_труда_и_кейс.docx) |
+| **ЛЗ 02** | Модель поставки, ADR-001/002 и рабочее пространство | [`LZ-02_Delivery_Model_ADR/`](labs/LZ-02_Delivery_Model_ADR/README.md) | [`.docx`](labs/LZ-02_Delivery_Model_ADR/LZ-02_Модель_поставки_и_ADR.docx) |
+| **ЛЗ 03** | Бизнес-кейс, устав проекта и модель TCO/ROI | [`LZ-03_Business_Case_Charter_TCO/`](labs/LZ-03_Business_Case_Charter_TCO/README.md) | [`.docx`](labs/LZ-03_Business_Case_Charter_TCO/LZ-03_Бизнес-кейс_устав_TCO.docx) |
+| **ЛЗ 04** | Стейкхолдеры, Story Map и 16 измеримых НФТ | [`LZ-04_Stakeholders_StoryMap_NFR/`](labs/LZ-04_Stakeholders_StoryMap_NFR/README.md) | [`.docx`](labs/LZ-04_Stakeholders_StoryMap_NFR/LZ-04_Стейкхолдеры_StoryMap_НФТ.docx) |
+| **ЛЗ 05** | WBS до 3 уровня, релизы, зависимости, RACI и Capacity | [`LZ-05_WBS_Releases_RACI/`](labs/LZ-05_WBS_Releases_RACI/README.md) | [`.docx`](labs/LZ-05_WBS_Releases_RACI/LZ-05_WBS_релизы_зависимости_RACI.docx) |
+| **ЛЗ 06** | Вероятностный прогноз сроков (Монте-Карло, 10 000 прогонов) | [`LZ-06_Monte_Carlo_Forecast/`](labs/LZ-06_Monte_Carlo_Forecast/README.md) | [`.docx`](labs/LZ-06_Monte_Carlo_Forecast/LZ-06_Прогноз_Монте-Карло.docx) |
+| **ЛЗ 07** | RAID-лог (22 риска), STRIDE и чек-лист соответствия | [`LZ-07_RAID_STRIDE_Compliance/`](labs/LZ-07_RAID_STRIDE_Compliance/README.md) | [`.docx`](labs/LZ-07_RAID_STRIDE_Compliance/LZ-07_RAID_STRIDE_соответствие.docx) |
+| **ЛЗ 08** | SoW, SLO/SLA, Error Budget и бюджет (163 MAU) | [`LZ-08_SoW_SLO_Budget_FinOps/`](labs/LZ-08_SoW_SLO_Budget_FinOps/README.md) | [`.docx`](labs/LZ-08_SoW_SLO_Budget_FinOps/LZ-08_SoW_SLO_бюджет_FinOps.docx) |
+| **ЛЗ 09** | Два спринта и метрики потока (Kanban / DoR / DoD / CFD) | [`LZ-09_Sprints_and_Flow_Metrics/`](labs/LZ-09_Sprints_and_Flow_Metrics/README.md) | [`.docx`](labs/LZ-09_Sprints_and_Flow_Metrics/LZ-09_Два_спринта_и_поток.docx) |
+| **ЛЗ 10** | CI/CD, DORA-метрики, защита `main` и план отката | [`LZ-10_CICD_DORA_Release/`](labs/LZ-10_CICD_DORA_Release/README.md) | [`.docx`](labs/LZ-10_CICD_DORA_Release/LZ-10_CICD_DORA_релиз.docx) |
+| **ЛЗ 11** | Стратегия QA, 10 сценариев UAT, Postmortem и Runbook | [`LZ-11_QA_UAT_Postmortem_Runbook/`](labs/LZ-11_QA_UAT_Postmortem_Runbook/README.md) | [`.docx`](labs/LZ-11_QA_UAT_Postmortem_Runbook/LZ-11_Тестирование_UAT_Postmortem_Runbook.docx) |
+| **ЛЗ 12** | План ИИ-функции: 30 evals (24/30), стоимость и ADR-003 | [`LZ-12_AI_Evals_Cost_ADR/`](labs/LZ-12_AI_Evals_Cost_ADR/README.md) | [`.docx`](labs/LZ-12_AI_Evals_Cost_ADR/LZ-12_ИИ_функция_evals_стоимость_ADR.docx) |
+| **ЛЗ 13** | PM ИИ-ассистент, журнал проверки и приватность | [`LZ-13_PM_AI_Assistant/`](labs/LZ-13_PM_AI_Assistant/README.md) | [`.docx`](labs/LZ-13_PM_AI_Assistant/LZ-13_PM_ассистент_и_верификация.docx) |
+| **ЛЗ 14** | Портфель WSJF, дашборд, статус-отчёт и эскалация на 4 нед. | [`LZ-14_WSJF_Dashboard_Status/`](labs/LZ-14_WSJF_Dashboard_Status/README.md) | [`.docx`](labs/LZ-14_WSJF_Dashboard_Status/LZ-14_WSJF_дашборд_статус.docx) |
+| **ЛЗ 15** | Финальная защита (15 мин), извлечённые уроки и 4 резюме | [`LZ-15_Defense_Lessons_Portfolio/`](labs/LZ-15_Defense_Lessons_Portfolio/README.md) | [`.docx`](labs/LZ-15_Defense_Lessons_Portfolio/LZ-15_Защита_уроки_резюме.docx) |
 
 ## Быстрый запуск
 

@@ -7,8 +7,9 @@
 | Раздел силлабуса | Часть I. Контекст и инициация (Неделя 1) |
 | Результаты обучения | РО1 |
 | Word-версия (.docx) | [`LZ-01_Рынок_труда_и_кейс.docx`](./LZ-01_Рынок_труда_и_кейс.docx) |
+| Артефакты в этой папке | [`vacancies.csv`](./artifacts/vacancies.csv) · [`vacancy_frequency.csv`](./artifacts/vacancy_frequency.csv) |
 | HTML-отчёт | [`docs/LZ-01.html`](../../docs/LZ-01.html) |
-| Связанные файлы | `data/vacancies.csv`, `data/vacancies.json`, `data/vacancy_frequency.csv`, `docs/LZ-01.html` |
+| Связанные файлы в корне | `data/vacancies.csv`, `data/vacancies.json`, `data/vacancy_frequency.csv`, `docs/LZ-01.html` |
 
 > **Цель:** Связать требования к PM с артефактами Adenly и разобрать управленческие причины технологического сбоя.
 

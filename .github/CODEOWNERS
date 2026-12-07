@@ -1,0 +1,15 @@
+# Зоны ответственности команды Adenly (4 участника):
+# - Жайрбек Арнур — PM, Delivery, Устав, WBS, Портфель и эскалация
+# - Байгул Шынгыс — Backend Node.js, PostgreSQL 17, Auth, Docker и CI/CD (@AdilMoon)
+# - Ашимбай Кайсар — Frontend dist/, UX/UI Hallmark, Accessibility и UAT
+# - Есеркенов Абдулазиз — ИИ/ML Evals, Монте-Карло, FinOps, RAID/STRIDE
+
+* @AdilMoon
+/server/ @AdilMoon
+/db/ @AdilMoon
+/drizzle/ @AdilMoon
+/dist/ @AdilMoon
+/data/ @AdilMoon
+/notebooks/ @AdilMoon
+/labs/ @AdilMoon
+/.github/ @AdilMoon

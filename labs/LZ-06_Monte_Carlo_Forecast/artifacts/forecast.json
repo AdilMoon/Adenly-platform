@@ -1,0 +1,207 @@
+{
+  "source": "https://api.github.com/repos/pallets/flask/issues?state=closed&per_page=100&sort=updated&direction=desc",
+  "reference_repository": "pallets/flask",
+  "not_adenly_history": true,
+  "sample_censoring_warning": "Updated-sorted first 100 records, not a complete census of all closed issues. Illustrative reference class only; no calibration to Adenly.",
+  "backlog_items": 5,
+  "seed": 20261204,
+  "runs": 10000,
+  "weeks_start": "2026-05-25",
+  "weeks_end_exclusive": "2026-11-16",
+  "weekly_throughput": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    3,
+    4,
+    3,
+    0,
+    2,
+    0,
+    2,
+    1,
+    1,
+    0,
+    0,
+    3,
+    0,
+    4,
+    6,
+    3
+  ],
+  "percentiles_weeks": {
+    "P50": 4,
+    "P70": 6,
+    "P85": 8,
+    "P95": 11
+  },
+  "reference_count": 32,
+  "reference": [
+    {
+      "number": 6188,
+      "url": "https://github.com/pallets/flask/issues/6188",
+      "closed_at": "2026-11-14T18:04:01Z"
+    },
+    {
+      "number": 6187,
+      "url": "https://github.com/pallets/flask/issues/6187",
+      "closed_at": "2026-11-13T00:52:22Z"
+    },
+    {
+      "number": 6186,
+      "url": "https://github.com/pallets/flask/issues/6186",
+      "closed_at": "2026-11-11T14:35:58Z"
+    },
+    {
+      "number": 6184,
+      "url": "https://github.com/pallets/flask/issues/6184",
+      "closed_at": "2026-11-07T01:40:26Z"
+    },
+    {
+      "number": 6185,
+      "url": "https://github.com/pallets/flask/issues/6185",
+      "closed_at": "2026-11-07T14:54:09Z"
+    },
+    {
+      "number": 6183,
+      "url": "https://github.com/pallets/flask/issues/6183",
+      "closed_at": "2026-11-06T17:34:51Z"
+    },
+    {
+      "number": 6182,
+      "url": "https://github.com/pallets/flask/issues/6182",
+      "closed_at": "2026-11-05T22:52:08Z"
+    },
+    {
+      "number": 6179,
+      "url": "https://github.com/pallets/flask/issues/6179",
+      "closed_at": "2026-11-04T14:16:16Z"
+    },
+    {
+      "number": 6180,
+      "url": "https://github.com/pallets/flask/issues/6180",
+      "closed_at": "2026-11-04T15:34:24Z"
+    },
+    {
+      "number": 6178,
+      "url": "https://github.com/pallets/flask/issues/6178",
+      "closed_at": "2026-11-01T01:49:47Z"
+    },
+    {
+      "number": 6177,
+      "url": "https://github.com/pallets/flask/issues/6177",
+      "closed_at": "2026-10-31T15:20:27Z"
+    },
+    {
+      "number": 6175,
+      "url": "https://github.com/pallets/flask/issues/6175",
+      "closed_at": "2026-10-27T13:44:38Z"
+    },
+    {
+      "number": 6174,
+      "url": "https://github.com/pallets/flask/issues/6174",
+      "closed_at": "2026-10-26T13:35:29Z"
+    },
+    {
+      "number": 6171,
+      "url": "https://github.com/pallets/flask/issues/6171",
+      "closed_at": "2026-10-16T12:14:05Z"
+    },
+    {
+      "number": 6172,
+      "url": "https://github.com/pallets/flask/issues/6172",
+      "closed_at": "2026-10-18T19:03:12Z"
+    },
+    {
+      "number": 6170,
+      "url": "https://github.com/pallets/flask/issues/6170",
+      "closed_at": "2026-10-15T03:29:51Z"
+    },
+    {
+      "number": 6163,
+      "url": "https://github.com/pallets/flask/issues/6163",
+      "closed_at": "2026-09-15T04:06:57Z"
+    },
+    {
+      "number": 6160,
+      "url": "https://github.com/pallets/flask/issues/6160",
+      "closed_at": "2026-09-12T13:56:52Z"
+    },
+    {
+      "number": 6161,
+      "url": "https://github.com/pallets/flask/issues/6161",
+      "closed_at": "2026-09-12T13:57:22Z"
+    },
+    {
+      "number": 6165,
+      "url": "https://github.com/pallets/flask/issues/6165",
+      "closed_at": "2026-09-24T22:56:18Z"
+    },
+    {
+      "number": 6143,
+      "url": "https://github.com/pallets/flask/issues/6143",
+      "closed_at": "2026-08-28T17:13:03Z"
+    },
+    {
+      "number": 6139,
+      "url": "https://github.com/pallets/flask/issues/6139",
+      "closed_at": "2026-08-24T13:37:22Z"
+    },
+    {
+      "number": 6123,
+      "url": "https://github.com/pallets/flask/issues/6123",
+      "closed_at": "2026-08-11T15:44:33Z"
+    },
+    {
+      "number": 6093,
+      "url": "https://github.com/pallets/flask/issues/6093",
+      "closed_at": "2026-08-11T19:48:42Z"
+    },
+    {
+      "number": 6065,
+      "url": "https://github.com/pallets/flask/issues/6065",
+      "closed_at": "2026-08-11T20:18:12Z"
+    },
+    {
+      "number": 6126,
+      "url": "https://github.com/pallets/flask/issues/6126",
+      "closed_at": "2026-08-09T09:53:43Z"
+    },
+    {
+      "number": 6122,
+      "url": "https://github.com/pallets/flask/issues/6122",
+      "closed_at": "2026-08-08T15:36:50Z"
+    },
+    {
+      "number": 6120,
+      "url": "https://github.com/pallets/flask/issues/6120",
+      "closed_at": "2026-08-05T20:19:35Z"
+    },
+    {
+      "number": 6119,
+      "url": "https://github.com/pallets/flask/issues/6119",
+      "closed_at": "2026-08-04T14:00:09Z"
+    },
+    {
+      "number": 6114,
+      "url": "https://github.com/pallets/flask/issues/6114",
+      "closed_at": "2026-08-01T13:44:56Z"
+    },
+    {
+      "number": 6071,
+      "url": "https://github.com/pallets/flask/issues/6071",
+      "closed_at": "2026-07-30T17:05:18Z"
+    },
+    {
+      "number": 6107,
+      "url": "https://github.com/pallets/flask/issues/6107",
+      "closed_at": "2026-07-27T03:07:11Z"
+    }
+  ]
+}

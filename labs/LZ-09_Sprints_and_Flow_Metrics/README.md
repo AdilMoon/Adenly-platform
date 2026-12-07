@@ -7,8 +7,9 @@
 | Раздел силлабуса | Часть III. Поставка, инженерная эффективность, качество (Неделя 9) |
 | Результаты обучения | РО7 |
 | Word-версия (.docx) | [`LZ-09_Два_спринта_и_поток.docx`](./LZ-09_Два_спринта_и_поток.docx) |
+| Артефакты в этой папке | [`kanban_policies_and_retro.md`](./artifacts/kanban_policies_and_retro.md) · [`sprint_events_template.csv`](./artifacts/sprint_events_template.csv) · [`transitions_template.csv`](./artifacts/transitions_template.csv) |
 | HTML-отчёт | [`docs/LZ-09.html`](../../docs/LZ-09.html) |
-| Связанные файлы | `data/sprint_events_template.csv`, `data/transitions_template.csv`, `scripts/project_metrics.py`, `docs/sprint-protocols.html`, `docs/LZ-09.html` |
+| Связанные файлы в корне | `data/sprint_events_template.csv`, `data/transitions_template.csv`, `scripts/project_metrics.py`, `docs/sprint-protocols.html`, `docs/LZ-09.html` |
 
 > **Цель:** Подготовить измеряемый процесс и получить реальные события вместо условной продуктивности.
 
