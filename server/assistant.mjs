@@ -51,11 +51,10 @@ function cleanReply(raw){
 }
 
 function ollamaPayload(model,system,history,userText,stream){
- const isQwen3=/qwen3/i.test(model);
  return {
-  model,stream,think:false,
-  options:{temperature:0.4,num_predict:220},
-  messages:[{role:'system',content:isQwen3?`${system}\n/no_think`:system},...history.map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.text})),{role:'user',content:userText}]
+  model,stream,
+  options:{temperature:0.4,num_predict:/qwen3|deepseek-r1|qwq/i.test(model)?900:320},
+  messages:[{role:'system',content:system},...history.map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.text})),{role:'user',content:userText}]
  };
 }
 

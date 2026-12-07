@@ -26,7 +26,8 @@ test('ИИ-ассистент подключает локальную модел
    if(failLlm)throw Error('timeout');
    const sent=JSON.parse(opts.body);
    assert.equal(sent.model,'qwen3:4b');
-   assert.equal(sent.think,false);
+   assert.equal(sent.think,undefined);
+   assert.ok(sent.options.num_predict>=800);
    return Response.json({message:{content:'<think>internal</think>"Un café, por favor"\nКофе, пожалуйста. ¿Qué más deseas?'}});
   }
   throw Error('Unexpected URL '+url);
@@ -85,13 +86,13 @@ test('ИИ-тьютор поддерживает ролевые сценарии
  assert.ok(done.speak.length>0);
 });
 
-test('Модель qwen3 получает think:false и /no_think, а незакрытый <think> удаляется',async()=>{
+test('Модель qwen3 изолирует message.thinking от content и удаляет незакрытый <think>',async()=>{
  const enc=new TextEncoder();let seenBody=null;
  const fakeFetch=async(url,opts)=>{
   if(String(url).endsWith('/api/tags'))return Response.json({models:[{name:'qwen3:4b'}]});
   if(String(url).endsWith('/api/chat')){
    seenBody=JSON.parse(opts.body);
-   const chunks=['{"message":{"content":"\\"Good morning!\\" [гуд морнинг]"}}\n','{"message":{"content":" — Доброе утро.<think>unfinished"}}\n','{"done":true}\n'];
+   const chunks=['{"message":{"thinking":"Хорошо, мне нужно проверить фразу..."}}\n','{"message":{"content":"\\"Good morning!\\" [гуд морнинг]"}}\n','{"message":{"content":" — Доброе утро.<think>unfinished"}}\n','{"done":true}\n'];
    return new Response(new ReadableStream({start(c){for(const s of chunks)c.enqueue(enc.encode(s));c.close();}}),{headers:{'Content-Type':'application/x-ndjson'}});
   }
   throw Error('Unexpected URL '+url);
@@ -100,10 +101,12 @@ test('Модель qwen3 получает think:false и /no_think, а неза�
  const res=await assistant.handle(new Request(origin+'/api/assistant/stream',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({lang:'en',task:'check',message:'Good morning'})}),'ip-e');
  assert.equal(res.status,200);
  const pkts=(await res.text()).trim().split('\n').map(l=>JSON.parse(l));
+ const deltas=pkts.filter(p=>p.delta).map(p=>p.delta).join('');
  const done=pkts.find(p=>p.done);
- assert.equal(seenBody.think,false);
- assert.match(seenBody.messages[0].content,/\/no_think$/);
+ assert.equal(seenBody.think,undefined);
+ assert.ok(seenBody.options.num_predict>=800);
+ assert.ok(!deltas.includes('Хорошо'));
+ assert.ok(!done.reply.includes('Хорошо'));
  assert.ok(!done.reply.includes('<think>'));
- assert.ok(!done.reply.includes('unfinished'));
  assert.match(done.reply,/Доброе утро/);
 });
