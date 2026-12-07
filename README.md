@@ -6,6 +6,13 @@
 Команда: Жайрбек Арнур, Байгул Шынгыс, Ашимбай Кайсар, Есеркенов Абдулазиз.
 [Приватный репозиторий](https://github.com/AdilMoon/Adenly-platform).
 
+## Навигация по архитектуре и 15 лабораторным (Word + GitHub)
+
+- **Архитектура репозитория (что где лежит и как связано):** [`ARCHITECTURE.md`](ARCHITECTURE.md)
+- **Каталог всех 15 лабораторных занятий (GitHub Markdown + Word `.docx`):** [`labs/README.md`](labs/README.md)
+- **Единый Word-пакет всех 15 ЛЗ:** [`labs/Adenly_Полный_пакет_ЛЗ_1-15.docx`](labs/Adenly_Полный_пакет_ЛЗ_1-15.docx)
+- **Перегенерация `.docx` из `data/labs.json`:** `python scripts/export_docx.py`
+
 ## Быстрый запуск
 
 Установите Node.js 22.16 или новее. Распакуйте проект и откройте терминал в папке Adenly:
