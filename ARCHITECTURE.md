@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart TB
-  subgraph APP["1. Рабочее приложение Adenly 1.4 (Backend / Frontend)"]
+  subgraph APP["1. Рабочее приложение Adenly 1.5 (Backend / Frontend)"]
     FE["frontend/src/{core,features} — исходники UI (i18n kk/ru, sound, tutor, workspace-ui)"]
     DIST["dist/ — рантайм SPA и синхронизированные modules/ (<250 КБ)"]
     BE["backend/{domain,middleware} — чистая бизнес-логика, CSP, /api/metrics"]
@@ -51,7 +51,7 @@ flowchart TB
 
 | Папка / файл | Назначение (что внутри) | От чего зависит | Кем используется |
 | --- | --- | --- | --- |
-| [`backend/`](backend/README.md) | **Чистый backend-слой**: доменные модули `domain/` (`daily-word.mjs`, `badge-svg.mjs`, `insights.mjs`, `schedule-ics.mjs`, `decks.mjs`) и HTTP-middleware `middleware/` (`security-headers.mjs`, `request-metrics.mjs` для `/api/metrics`) | `dist/engine.mjs`, `dist/content.mjs` | `server/app.mjs`, `server/features.mjs` |
+| [`backend/`](backend/README.md) | **Чистый backend-слой**: доменные модули `domain/` (`daily-word.mjs`, `badge-svg.mjs`, `insights.mjs`, `schedule-ics.mjs`, `decks.mjs`, `tutor-tools.mjs`) и HTTP-middleware `middleware/` (`security-headers.mjs`, `request-metrics.mjs` для `/api/metrics`) | `dist/engine.mjs`, `dist/content.mjs` | `server/app.mjs`, `server/features.mjs`, `server/assistant.mjs` |
 | [`server/`](server/) | Транспортный Node.js HTTP-сервер (`start.mjs`, `app.mjs`), собственная регистрация и сессии (`auth.mjs`), PostgreSQL/SQLite (`database.mjs`, `postgres.mjs`, `local-pg.mjs`), ИИ-тьютор (`assistant.mjs`) и оркестратор фич (`features.mjs`) | `backend/`, `db/`, `drizzle/`, `worker/api.mjs`, `dist/` | Браузерный клиент, тесты `scripts/*.test.mjs`, Docker |
 | [`frontend/`](frontend/README.md) | **Канонические исходники фронтенда**: ядро `src/core/` (`i18n.mjs`, `icons.mjs`, `sound.mjs`) и фичи `src/features/` (`stories.mjs`, `tutor.mjs`, `workspace-ui.mjs`) с синхронизацией в `dist/modules/` при сборке | API маршруты `/api/*` | `scripts/sync-frontend.mjs` -> `dist/modules/` |
 | [`dist/`](dist/) | Рантайм-SPA: `index.html`, токены `tokens.css`, стили `styles.css`, ядро `app.mjs`, `engine.mjs`, `gamification.mjs`, синхронизированные `modules/*.mjs` и фото в `dist/photos/` | API маршруты `/api/*` в `server/` | Пользователь в браузере; верхнеуровневый объём ограничен `< 250 КБ` (`scripts/selfcheck.py`) |

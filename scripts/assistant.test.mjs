@@ -124,3 +124,34 @@ test('ИИ-тьютор отвечает на казахском при uiLang=k
  const done=pkts.find(p=>p.done);
  assert.match(done.reply,/сценарийі/);
 });
+
+test('ИИ-студия 1.5 поддерживает 8 сценариев, словарь по теме, мини-тесты, перевод в 3 стилях и план на 7 дней',async()=>{
+ const assistant=createAssistant({origin,env:{ADENLY_DISABLE_OLLAMA:'1'}});
+ for(const sc of ['cafe','station','intro','hotel','airport','doctor','interview','shop']){
+  const r=await assistant.handle(post({lang:'en',task:'chat',scenario:sc,difficulty:'A2',message:'Start'}),'ip-15');
+  assert.equal(r.status,200);
+ }
+ const vocabRes=await assistant.handle(post({lang:'en',task:'vocab',difficulty:'B1',message:'Аэропорт'}),'ip-15');
+ assert.equal(vocabRes.status,200);
+ const vocabData=await vocabRes.json();
+ assert.ok(Array.isArray(vocabData.cards)&&vocabData.cards.length>=4);
+ assert.ok(vocabData.cards[0].word&&vocabData.cards[0].translation);
+
+ const quizRes=await assistant.handle(new Request(origin+'/api/assistant/stream',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({lang:'es',task:'quiz',weakWordIds:['es-0-0']})}),'ip-15');
+ assert.equal(quizRes.status,200);
+ const quizDone=(await quizRes.text()).trim().split('\n').map(l=>JSON.parse(l)).find(p=>p.done);
+ assert.ok(Array.isArray(quizDone.quiz)&&quizDone.quiz.length===3);
+ assert.equal(quizDone.quiz[0].options.length,4);
+ assert.ok(quizDone.quiz[0].options.includes(quizDone.quiz[0].answer));
+
+ const trRes=await assistant.handle(post({lang:'fr',uiLang:'kk',task:'translate',message:'Сколько это стоит'}),'ip-15');
+ assert.equal(trRes.status,200);
+ const trData=await trRes.json();
+ assert.match(trData.reply,/Достық/);
+
+ const planRes=await assistant.handle(post({lang:'de',task:'plan',difficulty:'B1',profileContext:{level:4,xp:420,streakDays:5,completedCount:3,totalLessons:7,goalMinutes:20}}),'ip-15');
+ assert.equal(planRes.status,200);
+ const planData=await planRes.json();
+ assert.match(planData.reply,/20 мин\/день/);
+ assert.match(planData.reply,/Уровень 4/);
+});
