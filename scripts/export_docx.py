@@ -4,7 +4,11 @@ from xml.sax.saxutils import escape as xml_esc
 import json
 import re
 import struct
+import sys
 import zipfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lab_details import LAB_EXTRA_BLOCKS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 LABS_DIR = ROOT / 'labs'
@@ -465,7 +469,7 @@ def append_lab_to_doc(doc, lab, heading_style='Title'):
         doc.callout('Актуальный инженерный срез Adenly 1.2', spec['v12'], fill='EEF5FF', accent='3B6CE6')
     doc.callout('Связанные артефакты в репозитории', ', '.join(spec['files']), fill='F8F7FC', accent='483F72')
 
-    for b in lab['blocks']:
+    for b in [*lab['blocks'], *LAB_EXTRA_BLOCKS.get(num, [])]:
         btype = b.get('type')
         if btype == 'h':
             doc.paragraph(b['text'], style='Heading2')
@@ -511,7 +515,7 @@ def render_lab_markdown(lab, all_labs):
     if spec.get('v12'):
         out += [f"> **Инженерный срез Adenly 1.2:** {spec['v12']}", '']
 
-    for b in lab['blocks']:
+    for b in [*lab['blocks'], *LAB_EXTRA_BLOCKS.get(num, [])]:
         btype = b.get('type')
         if btype == 'h':
             out += [f"## {b['text']}", '']
