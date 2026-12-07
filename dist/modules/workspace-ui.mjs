@@ -1,0 +1,105 @@
+export function createWorkspaceUi({esc,heading,courses,lessons,words}){
+ const cache={insights:null,insightsKey:'',sessions:null,audit:[],snapshots:[],securityLoadedFor:''};
+
+ function clientTsv(state,lang){
+  const list=[...words,...state.customWords].filter(w=>w.lang===lang),now=Date.now();
+  const clean=v=>String(v??'').replace(/[\r\n\t]+/g,' ').trim();
+  const rows=list.map(w=>{
+   const r=state.reviews[w.id],st=state.mistakes[w.id]?.active?'Ошибка':!r?'Новое':r.due<=now?'Пора повторить':'На интервале';
+   return [w.word,w.translation,w.hint||'',w.topic||'Мои слова',st,r?String(r.interval):'0'].map(clean).join('\t');
+  });
+  return [['Слово','Перевод','Произношение','Тема','Статус SRS','Интервал (дн.)'].join('\t'),...rows].join('\n')+'\n';
+ }
+
+ async function exportVocabulary({state,isCloud,format='tsv',toast}){
+  const lang=state.language;
+  try{
+   let blob;
+   if(isCloud){
+    const r=await fetch(`/api/vocabulary/export?lang=${encodeURIComponent(lang)}&format=${encodeURIComponent(format)}`,{credentials:'same-origin'});
+    if(r.ok)blob=await r.blob();
+   }
+   if(!blob)blob=new Blob([clientTsv(state,lang)],{type:'text/tab-separated-values;charset=utf-8'});
+   const a=document.createElement('a'),url=URL.createObjectURL(blob);
+   a.href=url;a.download=`adenly-vocabulary-${lang}.${isCloud?format:'tsv'}`;a.click();
+   setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch{toast('Не удалось подготовить файл словаря.');}
+ }
+
+ async function loadInsights({state,isCloud,onReady}){
+  const key=`${state.language}:${state.xp}:${state.sessions.length}:${Object.keys(state.reviews).length}:${Object.keys(state.mistakes).length}`;
+  if(cache.insightsKey===key&&cache.insights)return;
+  cache.insightsKey=key;
+  try{
+   const r=isCloud
+    ?await fetch('/api/insights',{cache:'no-store',credentials:'same-origin'})
+    :await fetch('/api/insights',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({state})});
+   if(r.ok){cache.insights=await r.json();onReady();}
+  }catch{/* Offline mode keeps local progress screen without blocking. */}
+ }
+
+ function renderInsightsSection(){
+  const d=cache.insights;
+  if(!d)return '';
+  const rec=d.recommendation;
+  return `<section class="insight-banner"><div><strong>${esc(rec.title)}</strong><p>${esc(rec.detail)}</p></div><button type="button" class="btn secondary" data-action="${esc(rec.action)}">Перейти</button></section><section class="progress-section"><h2>Прогноз повторений на 7 дней</h2><p class="subtext">Нагрузка интервальных карточек по дням (новых слов в открытых темах: ${d.newAvailable})</p><div class="forecast-strip">${d.forecast.map(f=>`<div class="forecast-day ${f.due>0?'active':''}"><strong>${f.due}</strong><small>${esc(f.label)}</small></div>`).join('')}</div></section><section class="progress-section"><h2>Точность по навыкам</h2><div class="skills-grid">${d.skills.map(sk=>`<div class="skill-item"><div class="skill-head"><strong>${esc(sk.title)}</strong><span>${sk.accuracy!==null?`${sk.accuracy}%`:'Нет данных'}</span></div><div class="progress-track"><span style="--p:${sk.accuracy!==null?sk.accuracy/100:0}"></span></div><small class="meta">${sk.sessions?`Занятий: ${sk.sessions}, ответов: ${sk.correct} / ${sk.total}`:'Ещё не запускалось'}</small></div>`).join('')}</div>${d.weakTopics?.length?`<p class="subtext" style="margin-top:var(--space-md)">Темы для закрепления: ${d.weakTopics.map(t=>`<strong>${esc(t.topic)}</strong>`).join(', ')}.</p>`:''}</section>`;
+ }
+
+ function renderLangPopover(state){
+  return `<div class="lang-popover" id="lang-popover" role="menu" aria-label="Быстрый выбор языка">${courses.map(c=>{
+   const ls=lessons.filter(l=>l.lang===c.id),done=ls.filter(l=>state.completed[l.id]).length,active=c.id===state.language;
+   return `<button type="button" role="menuitemradio" aria-checked="${active}" class="lang-option ${active?'active':''}" data-switch-lang="${c.id}"><span><strong>${c.flag}</strong> ${c.name}</span><small>${done} / ${ls.length}</small></button>`;
+  }).join('')}<a class="lang-catalog-link" href="#courses">Открыть каталог курсов</a></div>`;
+ }
+
+ async function loadSecurityDetails(userId,onReady,force=false){
+  if(!userId)return;
+  if(!force&&cache.securityLoadedFor===userId)return;
+  cache.securityLoadedFor=userId;
+  try{
+   const [sRes,snapRes]=await Promise.all([
+    fetch('/api/auth/sessions',{cache:'no-store',credentials:'same-origin'}),
+    fetch('/api/account/snapshots',{cache:'no-store',credentials:'same-origin'})
+   ]);
+   if(sRes.ok){const sd=await sRes.json();cache.sessions=sd.sessions||[];cache.audit=sd.audit||[];}
+   if(snapRes.ok){const sn=await snapRes.json();cache.snapshots=sn.snapshots||[];}
+   onReady();
+  }catch{/* Keep basic security view when offline. */}
+ }
+
+ function clearSecurityCache(){cache.securityLoadedFor='';cache.sessions=null;cache.audit=[];cache.snapshots=[];}
+
+ function loginForm(registering){
+  return `<div class="account-guest-grid"><section class="account-connect in-grid"><h2>${registering?'Создай аккаунт Adenly':'С возвращением в Adenly'}</h2><p>Уроки, интервалы карточек, диалоги с ИИ-тьютором и точки возврата сохраняются в облаке.</p><nav class="reward-filters" aria-label="Вход или регистрация"><a href="#account" ${!registering?'aria-current="page"':''}>Войти</a><a href="#account?auth=register" ${registering?'aria-current="page"':''}>Регистрация</a></nav><form id="auth-form" class="form-grid" data-mode="${registering?'register':'login'}"><label>Email<input type="email" name="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label><label>Пароль<input type="password" name="password" autocomplete="${registering?'new-password':'current-password'}" required minlength="10" maxlength="128" placeholder="${registering?'Не менее 10 символов':'Твой пароль'}" ${registering?'aria-describedby="password-help"':''}></label>${registering?'<p class="subtext" id="password-help">От 10 до 128 символов. Лучше использовать длинную уникальную фразу.</p><label>Повтори пароль<input type="password" name="confirm" autocomplete="new-password" required minlength="10" maxlength="128" placeholder="Повтори пароль"></label>':''}<p class="account-error" id="auth-error" role="alert"></p><button class="btn" type="submit">${registering?'Зарегистрироваться':'Войти'}</button></form><a class="text-button guest-link" href="#home">Продолжить как гость</a></section><aside class="account-aside" aria-label="Возможности облачного профиля"><h3>Облачный кабинет Adenly</h3><ul class="account-points"><li><strong>Синхронизация и точки возврата</strong><span>Сервер автоматически хранит историю версий прогресса и позволяет откатиться в один клик.</span></li><li><strong>Память ИИ-тьютора</strong><span>Диалоги с языковым ассистентом сохраняются в базе данных отдельно по каждому языку.</span></li><li><strong>Контроль устройств</strong><span>Видно каждое активное устройство, время последнего входа и журнал событий безопасности.</span></li><li><strong>Бережный гостевой режим</strong><span>Локальная копия браузера изолирована и переносится в аккаунт только по твоему согласию.</span></li></ul></aside></div>`;
+ }
+
+ function renderSnapshotsBlock(){
+  const list=cache.snapshots||[];
+  return `<section class="account-sync"><h2>Облачные точки возврата</h2><p class="subtext">Сервер хранит до 10 контрольных снимков прогресса на случай случайного сброса или импорта.</p><div class="form-actions"><button type="button" class="btn secondary" data-action="create-snapshot">Создать точку возврата</button></div>${list.length?`<div class="snapshot-list">${list.map(s=>`<div class="snapshot-row"><div><strong>#${s.revision}: ${esc(s.note)}</strong><small>${new Date(s.createdAt).toLocaleString('ru-RU')}, ${s.xp} XP, уроков: ${s.lessonsCount}, курс: ${s.language.toUpperCase()}</small></div><button type="button" class="text-button" data-restore-snapshot="${esc(s.id)}">Восстановить</button></div>`).join('')}</div>`:'<p class="subtext" style="margin-top:var(--space-md)">Снимки появятся автоматически после сохранения прогресса или по кнопке выше.</p>'}</section>`;
+ }
+
+ function renderSecurityBlock(activeSessions){
+  const sessions=cache.sessions,audit=cache.audit||[];
+  return `<section class="account-security"><h2>Безопасность и устройства</h2><p class="subtext">Активных сессий: <strong id="session-count">${sessions?sessions.length:Math.max(1,activeSessions)}</strong>.${(sessions?sessions.length:activeSessions)>1?' Можно завершить любую чужую сессию отдельно или все сразу.':''}</p>${sessions?.length?`<div class="device-list">${sessions.map(s=>`<div class="device-row"><div><strong>${esc(s.label)} ${s.current?'<span class="device-badge">Это устройство</span>':''}</strong><small>Активность: ${new Date(s.lastSeenAt).toLocaleString('ru-RU')}</small></div>${s.current?'':`<button type="button" class="text-button" data-revoke-session="${esc(s.id)}">Завершить</button>`}</div>`).join('')}</div>`:''}${(sessions?sessions.length:activeSessions)>1?'<div class="form-actions"><button type="button" class="btn secondary" data-action="revoke-sessions">Выйти на всех других устройствах</button></div>':''}<p class="security-feedback" id="security-feedback" role="status" aria-live="polite"></p><details class="security-block"><summary>Журнал событий безопасности (${audit.length})</summary>${audit.length?`<div class="audit-list">${audit.map(a=>`<div class="audit-row"><div><strong>${esc(a.action)}</strong><small>${esc(a.detail)}</small></div><time datetime="${esc(a.createdAt)}">${new Date(a.createdAt).toLocaleString('ru-RU')}</time></div>`).join('')}</div>`:'<p>События появятся после входа или изменения настроек безопасности.</p>'}</details><details class="security-block"><summary>Сменить пароль</summary><form id="password-form" class="form-grid"><label>Текущий пароль<input type="password" name="currentPassword" autocomplete="current-password" required maxlength="128" placeholder="Текущий пароль"></label><label>Новый пароль<input type="password" name="newPassword" autocomplete="new-password" required minlength="10" maxlength="128" placeholder="От 10 до 128 символов"></label><label>Повтори новый пароль<input type="password" name="confirmPassword" autocomplete="new-password" required minlength="10" maxlength="128" placeholder="Повтори новый пароль"></label><p class="account-error" id="password-error" role="alert"></p><button class="btn secondary" type="submit">Обновить пароль</button></form></details><details class="security-block"><summary>Удалить аккаунт и данные в облаке</summary><p>Удаляет email, сессии, снимки, историю ИИ-чата и облачный прогресс Adenly с сервера. Гостевая копия браузера не затрагивается.</p><form id="delete-account-form" class="form-grid"><label>Подтверди паролем<input type="password" name="password" autocomplete="current-password" required maxlength="128" placeholder="Твой пароль"></label><label class="check-label"><input type="checkbox" name="confirmDelete" required><span>Я понимаю, что облачный аккаунт и сохранённые в нём данные будут удалены без возможности восстановления.</span></label><p class="account-error" id="delete-error" role="alert"></p><button class="btn danger" type="submit">Удалить аккаунт навсегда</button></form></details></section>`;
+ }
+
+ function renderAccountPage({info,guest,local,state,authProvider,activeSessions,dbEngine,syncLabels}){
+  let body=heading('Личный кабинет',`Синхронизация прогресса, история версий и безопасность (сервер БД: ${dbEngine==='postgres'?'PostgreSQL':'SQLite'}).`);
+  if(info.preview)body+='<p class="notice">Локальная проверка с тестовым аккаунтом. Реальный вход через ChatGPT здесь не выполняется.</p>';
+  if(!info.user&&authProvider==='password'){
+   const registering=new URLSearchParams(location.hash.split('?')[1]).get('auth')==='register';
+   return body+loginForm(registering);
+  }
+  if(!info.user)return body+`<section class="account-connect"><h2>Один аккаунт для твоего маршрута</h2><p>Войди через ChatGPT, затем создай профиль Adenly. Уроки, слова, история и настройки будут доступны после входа на другом устройстве.</p><a class="btn" href="/signin-with-chatgpt?return_to=%2F%23account" target="_top">Войти или зарегистрироваться</a><p class="subtext">Adenly использует твой аккаунт ChatGPT для входа. Отдельный пароль не нужен.</p>${info.error?`<p class="account-error" role="alert">${esc(info.error)}</p><button class="btn secondary" type="button" data-action="sync-retry">Проверить подключение</button>`:''}</section>`;
+  if(!info.account)return body+`<section class="account-connect"><h2>Создай профиль Adenly</h2><p>Вход выполнен: ${esc(info.user.email)}. Выбери имя для учёбы.</p><form class="form-grid" id="account-register-form"><label>Имя или псевдоним<input name="name" maxlength="40" required value="${esc(guest.onboarded?guest.name:'')}" placeholder="Как тебя называть"></label><label>Язык<select name="language">${courses.map(c=>`<option value="${c.id}" ${guest.language===c.id?'selected':''}>${c.name}</option>`).join('')}</select></label><label>Цель на день<select name="goal">${[5,10,15,20,30].map(n=>`<option value="${n}" ${guest.goal===n?'selected':''}>${n} минут</option>`).join('')}</select></label>${local?`<label class="check-label"><input type="checkbox" name="transfer"><span>Перенести прогресс этого устройства: ${guest.xp} XP, уроков ${Object.keys(guest.completed).length}. Гостевая копия останется в браузерах отдельно.</span></label>`:'<p class="subtext">Профиль начнётся с чистого маршрута.</p>'}<p class="account-error" id="account-error" role="alert">${esc(info.error||info.warning)}</p><button type="submit" class="btn" ${info.status==='saving'?'disabled':''}>Создать аккаунт Adenly</button></form></section>`;
+  const conflict=info.remote;
+  body+=`<section class="account-identity"><span class="account-avatar" aria-hidden="true">${esc(state.name.slice(0,1).toUpperCase())}</span><div><h2>${esc(state.name)}</h2><p>${esc(info.user.email)}</p><small>Профиль создан ${new Date(info.account.createdAt).toLocaleDateString('ru-RU')}, ревизия #${info.account.revision}</small></div><button type="button" class="btn secondary" data-action="settings">Настройки обучения</button></section><section class="account-sync"><h2>Прогресс в облаке</h2><p class="sync-state">${esc(syncLabels[info.status])}</p><p class="subtext">${info.account.updatedAt?'Последняя подтверждённая запись: '+new Date(info.account.updatedAt).toLocaleString('ru-RU'):''}</p>${info.error?`<p class="account-error" role="alert">${esc(info.error)}</p>`:''}${info.warning?`<p class="account-error" role="alert">${esc(info.warning)}</p>`:''}<div class="account-metrics"><div><strong>${state.xp}</strong><span>XP в профиле</span></div><div><strong>${Object.keys(state.completed).length}</strong><span>уроков пройдено</span></div><div><strong>${state.customWords.length}</strong><span>своих слов</span></div></div><div class="form-actions"><button class="btn" type="button" data-action="sync-retry" ${info.status==='saving'?'disabled':''}>Синхронизировать сейчас</button><button class="btn secondary" type="button" data-action="export">Скачать JSON</button><button class="btn secondary" type="button" data-action="export-csv">Словарь CSV</button></div></section>`;
+  if(conflict)body+=`<section class="account-conflict"><h2>${info.dirty?'Выбери версию прогресса':'Есть обновление с другого устройства'}</h2><p>Автоматическая замена остановлена. Локальная копия сохранена отдельно для этого аккаунта.</p><div class="version-compare"><div><h3>Это устройство</h3><p>${esc(state.name)}</p><p>${state.xp} XP, уроков ${Object.keys(state.completed).length}</p><small>Цель: ${state.goal} мин, своих слов: ${state.customWords.length}</small></div><div><h3>В аккаунте</h3><p>${esc(conflict.state.name)}</p><p>${conflict.state.xp} XP, уроков ${Object.keys(conflict.state.completed).length}</p><small>Цель: ${conflict.state.goal} мин, своих слов: ${conflict.state.customWords.length}</small><small>${new Date(conflict.updatedAt).toLocaleString('ru-RU')}</small></div></div><div class="form-actions"><button class="btn" type="button" data-action="use-cloud">Загрузить из аккаунта</button>${info.dirty?'<button class="btn secondary" type="button" data-action="use-device">Сохранить версию устройства</button>':''}<button class="text-button" type="button" data-action="export">Скачать локальную версию</button></div></section>`;
+  if(authProvider==='password')body+=renderSnapshotsBlock();
+  if(local)body+=`<details class="guest-transfer"><summary>Гостевой прогресс этого устройства</summary><p>В браузере есть отдельная копия: ${guest.xp} XP, уроков ${Object.keys(guest.completed).length}. Она не отправляется в аккаунт автоматически.</p><div class="form-actions"><button type="button" class="btn secondary" data-action="transfer-guest">Перенести эту копию в аккаунт</button><button type="button" class="text-button" data-action="export-guest">Скачать гостевую копию</button></div></details>`;
+  if(authProvider==='password')body+=renderSecurityBlock(activeSessions);
+  return body+`<div class="account-footer"><p>После входа на другом устройстве используй ${authProvider==='password'?'тот же email и пароль':'этот же аккаунт ChatGPT'}. При отсутствии связи изменения ожидают отправки на текущем устройстве.</p><a href="${authProvider==='password'?'#account':'/signout-with-chatgpt?return_to=%2F%23account'}" target="_top" data-logout>Выйти из аккаунта</a></div>`;
+ }
+
+ return {exportVocabulary,loadInsights,renderInsightsSection,renderLangPopover,loadSecurityDetails,clearSecurityCache,renderAccountPage};
+}

@@ -1,4 +1,4 @@
-import {createHash} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
 import {courses,words,dialogues} from '../dist/content.mjs';
 import {normalize} from '../dist/engine.mjs';
 
@@ -116,7 +116,7 @@ export function localTutorReply({lang='en',task='chat',message='',weakWords=[],m
  };
 }
 
-export function createAssistant({origin,env=process.env,fetchImpl=fetch}={}){
+export function createAssistant({origin,DB=null,getUser=null,env=process.env,fetchImpl=fetch}={}){
  const buckets=new Map();
  const ollamaBase=(env.OLLAMA_URL||'http://127.0.0.1:11434').replace(/\/+$/,'');
  let cachedOllama={checkedAt:0,model:null};
@@ -188,12 +188,30 @@ export function createAssistant({origin,env=process.env,fetchImpl=fetch}={}){
   return cleanReply(data.message?.content);
  }
 
+ async function saveChatTurn(userId,lang,userText,reply,speak,source){
+  if(!DB?.run||!userId)return;
+  try{
+   const t1=new Date().toISOString(),t2=new Date(Date.now()+1).toISOString();
+   if(userText)await DB.run('INSERT INTO tutor_messages (id,user_id,lang,role,text,speak,source,created_at) VALUES (?,?,?,?,?,?,?,?)',randomUUID(),userId,lang,'user',userText,'','',t1);
+   await DB.run('INSERT INTO tutor_messages (id,user_id,lang,role,text,speak,source,created_at) VALUES (?,?,?,?,?,?,?,?)',randomUUID(),userId,lang,'assistant',reply,speak||'',source||'',t2);
+   await DB.run('DELETE FROM tutor_messages WHERE user_id=? AND lang=? AND id NOT IN (SELECT id FROM tutor_messages WHERE user_id=? AND lang=? ORDER BY created_at DESC LIMIT 40)',userId,lang,userId,lang);
+  }catch{/* Chat persistence is best-effort. */}
+ }
+
  async function handle(request,ip='unknown'){
   const url=new URL(request.url);
   if(url.pathname==='/api/assistant/status'&&request.method==='GET'){
    const lang=courses.some(c=>c.id===url.searchParams.get('lang'))?url.searchParams.get('lang'):'en';
-   const info=await detectProvider();
-   return json({...info,grammar:grammarGuides[lang]||grammarGuides.en});
+   const info=await detectProvider(),current=getUser?await getUser(request):null;
+   const rows=current&&DB?.all?await DB.all('SELECT role,text,speak,source,created_at FROM tutor_messages WHERE user_id=? AND lang=? ORDER BY created_at ASC LIMIT 40',current.id,lang):[];
+   return json({...info,synced:Boolean(current&&DB),grammar:grammarGuides[lang]||grammarGuides.en,history:rows.map(r=>({role:r.role,text:r.text,speak:r.speak,source:r.source,createdAt:r.created_at}))});
+  }
+  if(url.pathname==='/api/assistant/history'&&request.method==='DELETE'){
+   if(request.headers.get('origin')!==origin)return json({error:'Недопустимый источник запроса.'},403);
+   const current=getUser?await getUser(request):null;if(!current||!DB)return json({error:'Войди в аккаунт.'},401);
+   const lang=courses.some(c=>c.id===url.searchParams.get('lang'))?url.searchParams.get('lang'):'en';
+   await DB.run('DELETE FROM tutor_messages WHERE user_id=? AND lang=?',current.id,lang);
+   return json({ok:true});
   }
   if(url.pathname!=='/api/assistant')return json({error:'Не найдено.'},404);
   if(request.method!=='POST')return json({error:'Нужен POST.'},405);
@@ -220,16 +238,22 @@ export function createAssistant({origin,env=process.env,fetchImpl=fetch}={}){
   const weakWords=weakIds.map(id=>words.find(w=>w.id===id)).filter(Boolean);
   const mistake=body?.mistake&&typeof body.mistake==='object'?{word:String(body.mistake.word||'').slice(0,100),correct:String(body.mistake.correct||'').slice(0,150),given:String(body.mistake.given||'').slice(0,150)}:null;
 
+  const current=getUser?await getUser(request):null;
   const info=await detectProvider();
   if(info.mode==='llm'){
    const userPrompt=task==='mistake'&&mistake?`Задание: «${mistake.word}». Правильный ответ: «${mistake.correct}». Ответ ученика: «${mistake.given}». Объясни ошибку.`:task==='coach'?`Трудные слова ученика (${course.name}): ${weakWords.length?weakWords.map(w=>`${w.word} (${w.translation})`).join(', '):'активных ошибок нет'}. Сообщение: ${message||'Составь короткий план практики.'}`:message;
    try{
     const reply=await callLlm(info,buildSystemPrompt(course,task),history,userPrompt);
-    if(reply)return json({reply,speak:extractSpeakable(reply,lang),mode:'llm',provider:info.provider,model:info.model});
+    if(reply){
+     const speak=extractSpeakable(reply,lang);
+     if(current&&task!=='mistake')await saveChatTurn(current.id,lang,message,reply,speak,`ИИ (${info.model})`);
+     return json({reply,speak,mode:'llm',provider:info.provider,model:info.model,synced:Boolean(current&&DB)});
+    }
    }catch{/* Fall through to built-in tutor on transient LLM timeout/error. */}
   }
   const fallback=localTutorReply({lang,task,message,weakWords,mistake});
-  return json({...fallback,mode:'builtin',provider:'builtin',model:'adenly-tutor-v1'});
+  if(current&&task!=='mistake')await saveChatTurn(current.id,lang,message,fallback.reply,fallback.speak||'','Тьютор Adenly');
+  return json({...fallback,mode:'builtin',provider:'builtin',model:'adenly-tutor-v1',synced:Boolean(current&&DB)});
  }
 
  return {handle,detectProvider};

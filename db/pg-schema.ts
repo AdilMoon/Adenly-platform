@@ -27,3 +27,42 @@ export const pgAuthThrottle = pgTable('auth_throttle', {
   attempts: integer('attempts').notNull(),
   until: bigint('until', { mode: 'number' }).notNull(),
 });
+
+export const pgAuthSessionMeta = pgTable('auth_session_meta', {
+  tokenHash: text('token_hash').primaryKey().notNull().references(() => pgAuthSessions.tokenHash, { onDelete: 'cascade' }),
+  sessionId: text('session_id').notNull().unique(),
+  label: text('label').notNull(),
+  createdAt: bigint('created_at', { mode: 'number' }).notNull(),
+  lastSeenAt: bigint('last_seen_at', { mode: 'number' }).notNull(),
+});
+
+export const pgAuthAudit = pgTable('auth_audit', {
+  id: text('id').primaryKey().notNull(),
+  userId: text('user_id').notNull().references(() => pgAuthUsers.id, { onDelete: 'cascade' }),
+  action: text('action').notNull(),
+  detail: text('detail').notNull(),
+  createdAt: text('created_at').notNull(),
+}, (table) => [index('auth_audit_user').on(table.userId, table.createdAt)]);
+
+export const pgAccountSnapshots = pgTable('account_snapshots', {
+  id: text('id').primaryKey().notNull(),
+  userId: text('user_id').notNull(),
+  revision: integer('revision').notNull(),
+  xp: integer('xp').notNull(),
+  lessonsCount: integer('lessons_count').notNull(),
+  language: text('language').notNull(),
+  note: text('note').notNull(),
+  stateJson: text('state_json').notNull(),
+  createdAt: text('created_at').notNull(),
+}, (table) => [index('account_snapshots_user').on(table.userId, table.createdAt)]);
+
+export const pgTutorMessages = pgTable('tutor_messages', {
+  id: text('id').primaryKey().notNull(),
+  userId: text('user_id').notNull().references(() => pgAuthUsers.id, { onDelete: 'cascade' }),
+  lang: text('lang').notNull(),
+  role: text('role').notNull(),
+  text: text('text').notNull(),
+  speak: text('speak').notNull(),
+  source: text('source').notNull(),
+  createdAt: text('created_at').notNull(),
+}, (table) => [index('tutor_messages_user_lang').on(table.userId, table.lang, table.createdAt)]);

@@ -1,9 +1,9 @@
 import http from 'node:http';import {readFile} from 'node:fs/promises';import path from 'node:path';import {fileURLToPath} from 'node:url';
-import {handleApi} from '../worker/api.mjs';import {createAuth} from './auth.mjs';import {createAssistant} from './assistant.mjs';
+import {handleApi} from '../worker/api.mjs';import {createAuth} from './auth.mjs';import {createAssistant} from './assistant.mjs';import {createFeatures} from './features.mjs';
 const root=path.resolve(fileURLToPath(new URL('../dist/',import.meta.url))),types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.png':'image/png'};
 const csp="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
 export function createAdenlyServer({DB,origin}){
- const auth=createAuth(DB,origin),assistant=createAssistant({origin}),expected=new URL(origin);if(expected.origin!==origin)throw Error('ADENLY_ORIGIN must be an origin without a path or trailing slash.');
+ const auth=createAuth(DB,origin),assistant=createAssistant({origin,DB,getUser:r=>auth.user(r)}),features=createFeatures({DB,origin,auth}),expected=new URL(origin);if(expected.origin!==origin)throw Error('ADENLY_ORIGIN must be an origin without a path or trailing slash.');
  return http.createServer({requestTimeout:15000,headersTimeout:10000},async(req,res)=>{try{
   const url=new URL(req.url,origin);let response;
   if(url.pathname==='/healthz'&&['GET','HEAD'].includes(req.method)){
@@ -17,9 +17,11 @@ export function createAdenlyServer({DB,origin}){
   const clientIp=forwarded||req.socket.remoteAddress||'unknown';
   if(url.pathname.startsWith('/api/auth/'))response=await auth.handle(request,clientIp);
   else if(url.pathname.startsWith('/api/assistant'))response=await assistant.handle(request,clientIp);
+  else if(url.pathname.startsWith('/api/account/snapshots')||url.pathname==='/api/insights'||url.pathname==='/api/vocabulary/export')response=await features.handle(request);
   else if(url.pathname.startsWith('/api/')){
    const user=await auth.user(request);if(user){headers.set('oai-authenticated-user-id',user.id);headers.set('oai-authenticated-user-email',user.email);}
    response=await handleApi(new Request(request,{headers}),{DB});
+   if(user&&(req.method==='POST'||req.method==='PUT')&&response.ok){await features.saveSnapshot(user.id,{note:req.method==='POST'?'Создание профиля':'Автосохранение облака'}).catch(()=>{});}
   }else if(!['GET','HEAD'].includes(req.method))response=new Response('Method not allowed',{status:405});
   else {
    let decoded;try{decoded=decodeURIComponent(url.pathname);}catch{response=new Response('Bad request',{status:400});}

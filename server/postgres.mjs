@@ -18,6 +18,7 @@ export function toPostgresSql(sql){
 function wrapRunner(runner){
  return {
   async get(sql,...params){const r=await runner.query(toPostgresSql(sql),params);return r.rows[0]||null;},
+  async all(sql,...params){const r=await runner.query(toPostgresSql(sql),params);return r.rows;},
   async run(sql,...params){const r=await runner.query(toPostgresSql(sql),params);return {changes:r.rowCount??0,row:r.rows[0]||null};}
  };
 }
