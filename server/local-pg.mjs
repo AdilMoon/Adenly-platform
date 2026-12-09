@@ -43,7 +43,8 @@ export async function ensureLocalPostgres({dataDir='.adenly/pgdata',port=5433,db
  let running;
  try{execFileSync(bins.pgCtl,['-D',resolvedDir,'status'],{stdio:'ignore'});running=true;}catch{running=false;}
  if(!running){
-  execFileSync(bins.pgCtl,['-D',resolvedDir,'-l',logFile,'-w','-o',`-p ${port} -h 127.0.0.1`,'start'],{stdio:'ignore'});
+  const pgOpts=process.platform==='win32'?`-p ${port} -h 127.0.0.1`:`-p ${port} -h 127.0.0.1 -c unix_socket_directories=''`;
+  execFileSync(bins.pgCtl,['-D',resolvedDir,'-l',logFile,'-w','-o',pgOpts,'start'],{stdio:'ignore'});
  }
  const adminUrl=`postgresql://${encodeURIComponent(user)}:${encodeURIComponent(password)}@127.0.0.1:${port}/postgres`;
  const admin=new Client({connectionString:adminUrl,connectionTimeoutMillis:5000});
