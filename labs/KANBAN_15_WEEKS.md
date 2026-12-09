@@ -47,10 +47,10 @@
 | Участник | Роль |
 | --- | --- |
 | Жайрбек Арнур | PM, Delivery, Устав, WBS, RACI |
-| Байгул Шынгыс | Backend, PostgreSQL 17, Docker, CI/CD |
-| Ашимбай Кайсар | Frontend, UX/UI, Accessibility, UAT |
+| Байгул Шынгыс |  Frontend, UX/UI, Accessibility, UAT  |
+| Ашимбай Кайсар | Backend, PostgreSQL 17, Docker, CI/CD |
 | Есеркенов Абдулазиз | AI/ML Evals, Монте-Карло, FinOps, RAID/STRIDE |
-
+Backend, PostgreSQL 17, Docker, CI/CD
 ## Как собрать доску Projects v2
 
 Токен Git Credential Manager не имеет права `project`, поэтому доска создаётся в интерфейсе GitHub: New project → Board, добавить все задачи репозитория, Status = Backlog / Ready (DoR) / In Progress / Review / Done (DoD) по метке `kanban:*`, второй вид — Board с колонками по Milestone. Либо запустить `python scripts/sync_github_kanban.py --sync-project-v2` с токеном, имеющим права `project`.
