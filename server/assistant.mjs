@@ -16,7 +16,7 @@ const withTimeout=(signal,ms)=>AbortSignal.any([signal,AbortSignal.timeout(ms)])
 export const grammarGuides={
  en:[
   {title:'Порядок слов в предложении',rule:'В английском строгий порядок: подлежащее + глагол + дополнение.',example:'I like reading [ай лайк ридинг] — Я люблю читать'},
-  {title:'Глагол-связка am / is / are',rule:'В отличие от русского, глагол «быть» не опускается в настоящем времени.',example:'I am a student. Today is Monday.'},
+  {title:'Глагол-связка am / is / are',rule:'В английском am / is / are связывают подлежащее с профессией, состоянием или возрастом. В выражении возраста be + число означает точный возраст, даже если years old опущено.',example:'I am a student. She is 30. — Ей 30 лет.'},
   {title:'Артикли a и the',rule:'a — один любой предмет впервые («a cup of coffee»), the — конкретный известный собеседнику («the bill please»).',example:'A cup of coffee / The menu please'},
   {title:'Вежливые вопросы и просьбы',rule:'В вопросах вспомогательный глагол выходит вперёд (Where is…?, Can I…?), а please делает любую фразу мягкой.',example:'Can I pay by card? [кэн ай пэй бай кард]'}
  ],
@@ -67,10 +67,14 @@ function ollamaPayload(model,system,history,userText,stream){
 }
 
 function extractSpeakable(text,lang){
- const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const match=text.match(/«([^»]{2,90})»|"([^"]{2,90})"|\*\*([^*]{2,90})\*\*/);
- const candidate=(match?.[1]||match?.[2]||match?.[3]||lines[0]||'').replace(/^(?:English|Español|Français|Deutsch|Italiano|Türkçe)\s*:\s*/iu,'').replace(/\[[^\]]*\]/g,'').trim();
- if(lang!=='ru'&&/\p{Script=Latin}/u.test(candidate)&&!/[\p{Script=Cyrillic}\n]/u.test(candidate))return candidate.slice(0,120);
+ if(lang==='ru')return '';
+ for(const line of text.trim().split(/\r?\n/)){
+  const quotes=Array.from(line.matchAll(/«([^»]{2,90})»|"([^"]{2,90})"|\*\*([^*]{2,90})\*\*/g),m=>m[1]||m[2]||m[3]);
+  for(const value of [...quotes,line]){
+   const candidate=value.replace(/^(?:English|Español|Français|Deutsch|Italiano|Türkçe)\s*:\s*/iu,'').replace(/\[[^\]]*\]/g,'').trim();
+   if(/\p{Script=Latin}/u.test(candidate)&&!/\p{Script=Cyrillic}/u.test(candidate))return candidate.slice(0,120);
+  }
+ }
  return '';
 }
 
@@ -173,7 +177,8 @@ export function localTutorReply({lang='en',task='chat',message='',weakWords=[],m
 export function createAssistant({origin,DB=null,getUser=null,env=process.env,fetchImpl=fetch}={}){
  const buckets=new Map();
  const ollamaBase=(env.OLLAMA_URL||'http://127.0.0.1:11434').replace(/\/+$/,'');
- let cachedOllama={checkedAt:0,model:null};
+ let cachedOllama={expiresAt:0,model:null};
+ const ollamaInfo=()=>cachedOllama.model?{mode:'llm',provider:'ollama',model:cachedOllama.model}:builtin;
 
  function allowIp(ip){
   const now=Date.now();
@@ -188,21 +193,19 @@ export function createAssistant({origin,DB=null,getUser=null,env=process.env,fet
   if(env.GEMINI_API_KEY)return {mode:'llm',provider:'gemini',model:env.GEMINI_MODEL||'gemini-2.5-flash'};
   if(env.OPENAI_API_KEY)return {mode:'llm',provider:'openai',model:env.OPENAI_MODEL||'gpt-4o-mini'};
   if(env.ADENLY_DISABLE_OLLAMA==='1')return builtin;
-  if(Date.now()-cachedOllama.checkedAt<20000&&cachedOllama.checkedAt>0){
-   return cachedOllama.model?{mode:'llm',provider:'ollama',model:cachedOllama.model}:builtin;
-  }
+  if(Date.now()<cachedOllama.expiresAt)return ollamaInfo();
   try{
-   const r=await fetchImpl(ollamaBase+'/api/tags',{signal:AbortSignal.timeout(1200)});
+   const r=await fetchImpl(ollamaBase+'/api/tags',{signal:AbortSignal.timeout(3500)});
    if(r.ok){
-    const data=await r.json(),models=(data.models||[]).map(m=>m.name);
+    const data=await r.json(),models=data.models.map(m=>m.name);
     const requested=env.OLLAMA_MODEL?.trim()||(models.includes(preferredOllamaModel)?preferredOllamaModel:models[0]);
     const chosen=models.includes(requested)?requested:null;
-    cachedOllama={checkedAt:Date.now(),model:chosen};
-    if(chosen)return {mode:'llm',provider:'ollama',model:chosen};
+    cachedOllama={expiresAt:Date.now()+(chosen?120000:5000),model:chosen};
+    return ollamaInfo();
    }
-  }catch{/* Local Ollama is optional; fall back to built-in pedagogical tutor. */}
-  cachedOllama={checkedAt:Date.now(),model:null};
-  return builtin;
+  }catch{/* Retry discovery soon while retaining the last confirmed model. */}
+  cachedOllama.expiresAt=Date.now()+5000;
+  return ollamaInfo();
  }
 
  function buildSystemPrompt(course,task,scenario='',uiLang='ru',difficulty='A1'){
@@ -211,7 +214,7 @@ export function createAssistant({origin,DB=null,getUser=null,env=process.env,fet
   const base=`Ты языковой тьютор Adenly. Изучаемый язык: ${course.name} (${course.native}). Уровень: ${difficulty}. Пиши объяснения на ${explanationLanguage} языке, примеры на изучаемом языке. Отвечай на запрос ученика прямо и кратко. Отвечай только об изучении языков. Не добавляй фонетическую транскрипцию и не выдумывай правила.`;
   const instructions={
    check:`Проверь именно введённую фразу. Сохрани исходный смысл. Если фраза правильная, оставь её как есть. Ответь двумя строками. Первая строка: «фраза на изучаемом языке». Вторая строка: коротко объясни конкретное исправление на ${explanationLanguage} языке или подтверди, что ошибок нет.`,
-   translate:`Переведи фразу на ${course.native}. Дай три короткие строки с разговорным, нейтральным и вежливым вариантами в кавычках. Сохрани смысл во всех трёх. Если формулировка подходит нескольким стилям, её можно повторить.`,
+   translate:`Переведи фразу на ${course.native}. Дай три строки в порядке «${kk?'Еркін, Бейтарап, Сыпайы':'Разговорный, Нейтральный, Вежливый'}», в каждой подпиши стиль и напиши перевод в кавычках. Сохрани действие, числа и детали. Меняй только степень формальности. Не добавляй обратный перевод.`,
    vocab:`Подбери 5 полезных слов или выражений по запрошенной теме. Используй формат «• **фраза на изучаемом языке** — перевод на ${explanationLanguage} языке». Каждая карточка на отдельной строке, без вступления.`,
    plan:'Составь краткий план на 7 дней с опорой на дневную цель, прогресс и слабые слова.',
    explain:'Разбери именно введённую фразу. Дай её значение, конкретное грамматическое пояснение и один похожий пример.',
@@ -363,7 +366,14 @@ export function createAssistant({origin,DB=null,getUser=null,env=process.env,fet
    const {signal}=request;
    if(info.mode==='llm'){
     try{
-     const system=buildSystemPrompt(course,task,scenario,uiLang,difficulty);
+     let system=buildSystemPrompt(course,task,scenario,uiLang,difficulty);
+     if(lang==='en'&&!scenario&&['chat','explain'].includes(task)&&/возраст|\b(?:years? old|age)\b|жаста|\b(?:i am|i['’]m|you are|(?:he|she) is)\s+\d{1,3}(?!\d)/iu.test(message)){
+      const guide=grammarGuides.en[1];
+      system+=`\nЕсли вопрос про возраст, опирайся на правило и пример из курса. ${guide.rule} ${guide.example}`;
+     }
+     if(lang==='fr'&&task==='translate'&&/повтор(?:ить|и|ите)|қайтала/iu.test(message)){
+      system+='\nВ просьбе повторить сказанное используй глагол répéter в каждом из трёх вариантов. Пример: «Peux-tu répéter ?».';
+     }
      const reply=emit&&info.provider==='ollama'
       ?await streamOllama(info,system,history,userPrompt,emit,signal)
       :await callLlm(info,system,history,userPrompt,signal);

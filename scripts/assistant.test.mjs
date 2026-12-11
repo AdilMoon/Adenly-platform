@@ -205,3 +205,22 @@ test('Диалог сохраняет выбранную роль между р�
  assert.equal(requests[3].scenario,'');
  assert.deepEqual(requests[3].history,[]);
 });
+
+test('Краткий сбой проверки Ollama сохраняет модель и озвучку исправленной фразы',async t=>{
+ let now=Date.now(),tags=['qwen3:4b'];
+ t.mock.method(Date,'now',()=>now);
+ const assistant=createAssistant({origin,env:{},fetchImpl:async url=>{
+  if(url.endsWith('/api/tags')){
+   if(!tags)throw Error('Timeout');
+   return Response.json({models:tags.map(name=>({name}))});
+  }
+  return Response.json({message:{content:'She goes to school.\nПосле "she" используем "goes".'}});
+ }});
+ assert.equal((await assistant.detectProvider()).model,'qwen3:4b');
+ now+=120001;tags=null;
+ const result=await (await assistant.handle(post({lang:'en',task:'check',message:'She go to school.'}),'ip-cache')).json();
+ assert.equal(result.mode,'llm');
+ assert.equal(result.speak,'She goes to school.');
+ now+=5001;tags=[];
+ assert.equal((await assistant.detectProvider()).mode,'builtin');
+});
