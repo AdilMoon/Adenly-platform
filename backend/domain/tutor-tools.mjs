@@ -14,15 +14,6 @@ export const roleplayScenarios={
 
 export const difficultyLevels=new Set(['A1','A2','B1']);
 
-const politeMarkers={
- en:{casual:'Maybe ',polite:', please'},
- es:{casual:'',polite:', por favor'},
- fr:{casual:'',polite:', s’il vous plaît'},
- de:{casual:'',polite:', bitte'},
- it:{casual:'',polite:', per favore'},
- tr:{casual:'',polite:', lütfen'}
-};
-
 const topicKeywords=[
  {keys:['кафе','кофе','еда','ресторан','cafe','дәмхана'],topic:'В кафе'},
  {keys:['вокзал','путешеств','билет','отель','аэропорт','airport','hotel','station','саяхат','әуежай','қонақүй'],topic:'Путешествия'},
@@ -55,7 +46,7 @@ function findTopicMatches(lang,topic=''){
  const mapped=topicKeywords.find(entry=>entry.keys.some(k=>q.includes(k)))?.topic;
  const byTopic=mapped?pool.filter(w=>w.topic===mapped):[];
  const seen=new Set();
- const combined=[...direct,...byTopic,...pool].filter(w=>{if(seen.has(w.id))return false;seen.add(w.id);return true;});
+ const combined=[...direct,...byTopic].filter(w=>{if(seen.has(w.id))return false;seen.add(w.id);return true;});
  return combined.slice(0,6);
 }
 
@@ -63,6 +54,9 @@ export function buildTopicVocab({lang,topic='',difficulty='A1',uiLang='ru'}){
  const course=courses.find(c=>c.id===lang)||courses[0];
  const items=findTopicMatches(course.id,topic);
  const label=topic.trim()||(items[0]?.topic||'Базовая лексика');
+ if(!items.length)return {reply:uiLang==='kk'
+  ?`Курс сөздігінде «${label}» тақырыбына сай сөздер табылмады. Басқа тақырыпты таңда.`
+  :`В словаре курса нет фраз по теме «${label}». Попробуй другую тему.`,speak:'',cards:[]};
  const cards=items.map(w=>({word:w.word,translation:w.translation,hint:w.hint||'',topic:w.topic}));
  const lines=cards.map(c=>`• **${c.word}** [${c.hint}] — ${c.translation}`).join('\n');
  const header=uiLang==='kk'
@@ -104,21 +98,19 @@ export function buildMiniQuiz({lang,topic='',weakWords=[],difficulty='A1',uiLang
  return {reply:intro,speak:quiz[0]?.word||course.greeting,quiz};
 }
 
-export function buildRegisterTranslation({lang,message='',difficulty='A1',uiLang='ru'}){
+export function buildRegisterTranslation({lang,message='',uiLang='ru'}){
  const course=courses.find(c=>c.id===lang)||courses[0];
  const pool=words.filter(w=>w.lang===course.id);
  const q=normalize(message,'ru');
- const hit=pool.find(w=>normalize(w.translation,'ru')===q||normalize(w.word,course.locale)===q||normalize(w.translation,'ru').includes(q)||normalize(w.word,course.locale).includes(q));
- const target=hit?hit.word:message.trim();
- const hint=hit?` [${hit.hint}]`:'';
- const meaning=hit?hit.translation:message.trim();
- const mk=politeMarkers[course.id]||politeMarkers.en;
- const casual=`${mk.casual}${target}`.trim();
- const polite=target.toLowerCase().includes(mk.polite.replace(/^,\s*/,''))?target:`${target}${mk.polite}`;
- const reply=uiLang==='kk'
-  ?`«${meaning}» фразасының 3 стилі (${course.name}, ${difficulty}):\n1) Достық / еркін: «${casual}»${hint}\n2) Бейтарап: «${target}»\n3) Сыпайы: «${polite}»`
-  :`Разбор в 3 регистрах (${course.name}, ${difficulty}) для «${meaning}»:\n1) Разговорный: «${casual}»${hint}\n2) Нейтральный: «${target}»\n3) Вежливый: «${polite}»`;
- return {reply,speak:polite};
+ const hit=q&&pool.find(w=>normalize(w.translation,'ru')===q||normalize(w.word,course.locale)===normalize(message,course.locale));
+ const kk=uiLang==='kk';
+ if(!hit)return {reply:kk
+  ?'Тіл моделі қазір қолжетімсіз. Курс сөздігінен бұл сөйлемнің аудармасы табылмады.'
+  :'Языковая модель сейчас недоступна. В словаре курса не нашлось перевода этой фразы.',speak:''};
+ const hint=hit.hint?` [${hit.hint}]`:'';
+ return {reply:kk
+  ?`Курс сөздігіндегі нұсқа: «${hit.word}»${hint}. Үш стильде аудару үшін тіл моделі қажет.`
+  :`Вариант из словаря курса: «${hit.word}»${hint} — «${hit.translation}». Для перевода в трёх стилях нужна языковая модель.`,speak:hit.word};
 }
 
 export function buildWeeklyPlan({lang,profileContext={},weakWords=[],difficulty='A1',uiLang='ru'}){

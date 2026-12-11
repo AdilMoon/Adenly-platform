@@ -1,5 +1,7 @@
 import {getUiLang} from '../core/i18n.mjs';
 
+const replyTimeout=60000;
+
 const modes=[
  ['chat','Диалог'],
  ['check','Проверить фразу'],
@@ -20,6 +22,7 @@ const scenarios=[
 
 export function createTutorView({esc,heading,audioIcon,micIcon}){
  const tutor={byLang:{},busy:false,controller:null,mode:'checking',provider:'builtin',model:'',synced:false,nextTask:'chat',difficulty:'A1',grammar:{},loaded:{}};
+ const chats=new Map();
  const messagesOf=lang=>(tutor.byLang[lang]||(tutor.byLang[lang]=[]));
  const formatTutor=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/^•\s+/gm,'').replace(/\n/g,'<br>');
 
@@ -42,20 +45,23 @@ export function createTutorView({esc,heading,audioIcon,micIcon}){
   if(tutor.busy)return;
   const text=String(message||'').trim();
   if(!text&&['chat','check','translate'].includes(task))return;
-  const list=messagesOf(lang),history=list.slice(-6).map(m=>({role:m.role,text:m.text}));
-  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),38000);
+  const list=messagesOf(lang);
+  if(task==='chat'&&(scenario||!chats.has(lang)))chats.set(lang,{scenario,history:[]});
+  if(scenario)tutor.nextTask='chat';
+  const chat=task==='chat'?chats.get(lang):null;
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(new DOMException('Тьютор не успел ответить. Попробуй ещё раз.','TimeoutError')),replyTimeout);
   tutor.controller=ctrl;tutor.busy=true;
   if(text)list.push({role:'user',text});
   const liveMsg={role:'assistant',text:'',speak:'',source:'Ассистент печатает…',streaming:true};
   list.push(liveMsg);
   onUpdate(true);
   try{
-   const r=await fetch('/api/assistant/stream',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,uiLang:getUiLang(),task,difficulty:tutor.difficulty,profileContext,scenario,message:text,history,weakWordIds}),signal:ctrl.signal});
+   const r=await fetch('/api/assistant/stream',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,uiLang:getUiLang(),task,difficulty:tutor.difficulty,profileContext,scenario:chat?.scenario,message:text,history:chat?.history,weakWordIds}),signal:ctrl.signal});
    if(!r.ok||!r.body){
     const errData=await r.json().catch(()=>({}));
     throw Error(errData.error||'Не удалось получить ответ тьютора.');
    }
-   const dec=new TextDecoder();let buf='';
+   const dec=new TextDecoder();let buf='',finished=false;
    for await(const chunk of r.body){
     buf+=dec.decode(chunk,{stream:true});
     const lines=buf.split('\n');buf=lines.pop()||'';
@@ -68,16 +74,18 @@ export function createTutorView({esc,heading,audioIcon,micIcon}){
       if(node){node.innerHTML=formatTutor(liveMsg.text);const log=document.getElementById('tutor-log');if(log)log.scrollTop=log.scrollHeight;}
      }
      if(pkt.done){
-      tutor.mode=pkt.mode||tutor.mode;tutor.provider=pkt.provider||tutor.provider;tutor.model=pkt.model||tutor.model;tutor.synced=Boolean(pkt.synced);
+      finished=true;
+      if(pkt.synced!==undefined)tutor.synced=Boolean(pkt.synced);
+      if(pkt.mode==='llm'){tutor.mode=pkt.mode;tutor.provider=pkt.provider;tutor.model=pkt.model;}
       liveMsg.text=pkt.reply||liveMsg.text;liveMsg.speak=pkt.speak||'';liveMsg.source=pkt.mode==='llm'?`ИИ (${pkt.model})`:'Тьютор Adenly';
       if(Array.isArray(pkt.cards)&&pkt.cards.length)liveMsg.cards=pkt.cards;
       if(Array.isArray(pkt.quiz)&&pkt.quiz.length){liveMsg.quiz=pkt.quiz;liveMsg.answers={};}
+      if(chat&&pkt.mode==='llm')chat.history=[...chat.history,{role:'user',text},{role:'assistant',text:liveMsg.text}].slice(-6);
       delete liveMsg.streaming;
      }
     }
    }
-   delete liveMsg.streaming;
-   if(!liveMsg.text)liveMsg.text='Ответ завершён.';
+   if(!finished)throw Error('Ответ тьютора прервался. Попробуй ещё раз.');
   }catch(e){
    delete liveMsg.streaming;
    if(e.name==='AbortError'){
@@ -88,9 +96,12 @@ export function createTutorView({esc,heading,audioIcon,micIcon}){
     liveMsg.text=e.message||'Сервер тьютора временно недоступен.';
    }
   }finally{
-   clearTimeout(timer);tutor.controller=null;tutor.busy=false;
-   if(list.length>24)tutor.byLang[lang]=list.slice(-24);
-   onUpdate(true);
+   clearTimeout(timer);
+   if(tutor.controller===ctrl){
+    tutor.controller=null;tutor.busy=false;
+    if(list.length>24)tutor.byLang[lang]=list.slice(-24);
+    onUpdate(true);
+   }
   }
  }
 
@@ -98,7 +109,7 @@ export function createTutorView({esc,heading,audioIcon,micIcon}){
   box.className='ai-inline-note';box.textContent='Разбираем ошибку…';
   try{
    const targetLang=q.kind==='dictation'||q.kind==='build';
-   const r=await fetch('/api/assistant',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,uiLang:getUiLang(),task:'mistake',message:q.word.word,mistake:{word:targetLang?q.word.translation:q.word.word,correct:q.accepted[0],given:answer}}),signal:AbortSignal.timeout(20000)});
+   const r=await fetch('/api/assistant',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,uiLang:getUiLang(),task:'mistake',message:q.word.word,mistake:{word:targetLang?q.word.translation:q.word.word,correct:q.accepted[0],given:answer}}),signal:AbortSignal.timeout(replyTimeout)});
    const d=await r.json();box.innerHTML=formatTutor(d.reply||'Повтори правильный вариант вслух.');
   }catch{box.textContent=`Запомни пару: ${q.word.word}: ${q.word.translation}.`;}
  }
@@ -107,6 +118,7 @@ export function createTutorView({esc,heading,audioIcon,micIcon}){
 
  async function clear(lang,onReady){
   tutor.controller?.abort();tutor.controller=null;tutor.busy=false;
+  chats.delete(lang);
   tutor.byLang[lang]=[];
   if(tutor.synced){
    try{await fetch(`/api/assistant/history?lang=${encodeURIComponent(lang)}`,{method:'DELETE',credentials:'same-origin'});}catch{/* Ignore offline clear error. */}
@@ -180,7 +192,7 @@ export function createTutorView({esc,heading,audioIcon,micIcon}){
   }
   const modePills=modes.map(([id,label])=>`<button type="button" class="vocab-pill" data-tutor-mode="${id}" aria-pressed="${tutor.nextTask===id}">${label}</button>`).join('');
   const levelPills=['A1','A2','B1'].map(lvl=>`<button type="button" class="vocab-pill" data-tutor-level="${lvl}" aria-pressed="${tutor.difficulty===lvl}">${lvl}</button>`).join('');
-  const scenarioBtns=scenarios.map(([id,label,p])=>`<button type="button" class="btn secondary" data-tutor-prompt="${esc(`${p} (${c.name})`)}" data-tutor-task="chat" data-tutor-scenario="${id}">${label}</button>`).join('');
+  const scenarioBtns=scenarios.map(([id,label,p])=>`<button type="button" class="btn secondary" aria-pressed="${chats.get(c.id)?.scenario===id}" data-tutor-prompt="${esc(`${p} (${c.name})`)}" data-tutor-task="chat" data-tutor-scenario="${id}">${label}</button>`).join('');
   const placeholders={
    check:`Введи фразу на ${esc(c.native)} для проверки грамматики…`,
    translate:`Введи фразу для перевода в 3 стилях (на ${esc(c.name)})…`,
@@ -193,8 +205,12 @@ export function createTutorView({esc,heading,audioIcon,micIcon}){
  }
 
  return {
-  resetLoaded(){tutor.loaded={};tutor.byLang={};},
-  setMode(mode,onReady){tutor.nextTask=['chat','check','translate','vocab'].includes(mode)?mode:'chat';onReady();},
+  resetLoaded(){tutor.controller?.abort();tutor.controller=null;tutor.busy=false;tutor.loaded={};tutor.byLang={};chats.clear();},
+  setMode(mode,onReady,lang){
+   if(mode==='chat'&&chats.get(lang)?.scenario)chats.delete(lang);
+   tutor.nextTask=['chat','check','translate','vocab'].includes(mode)?mode:'chat';
+   onReady();
+  },
   setDifficulty(level,onReady){tutor.difficulty=['A1','A2','B1'].includes(level)?level:'A1';onReady();},
   toggleCheckMode(onReady){tutor.nextTask=tutor.nextTask==='check'?'chat':'check';onReady();},
   getNextTask(){return tutor.nextTask;},

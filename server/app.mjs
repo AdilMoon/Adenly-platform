@@ -14,7 +14,9 @@ export function createAdenlyServer({DB,origin,version='1.4.0'}){
   }
   if(req.headers.host!==expected.host){res.writeHead(421);res.end('Unexpected host');return;}
   const headers=sanitizeRequestHeaders(req.headers);
-  const request=new Request(url,{method:req.method,headers,...(!['GET','HEAD'].includes(req.method)?{body:req,duplex:'half'}:{})});
+  const client=new AbortController();
+  res.once('close',()=>{if(!res.writableFinished)client.abort();});
+  const request=new Request(url,{method:req.method,headers,signal:client.signal,...(!['GET','HEAD'].includes(req.method)?{body:req,duplex:'half'}:{})});
   const forwarded=expected.protocol==='https:'&&typeof req.headers['x-forwarded-for']==='string'?req.headers['x-forwarded-for'].split(',').at(-1)?.trim():'';
   const clientIp=forwarded||req.socket.remoteAddress||'unknown';
   if(url.pathname==='/api/metrics'&&['GET','HEAD'].includes(req.method))response=Response.json(await metrics.snapshot(),{status:200,headers:{'Cache-Control':'no-store'}});
